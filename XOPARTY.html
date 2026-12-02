@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>XO Party — Global & AI Edition</title>
+  <title>XO & Ludo Party — Arcade Edition</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,6 +21,7 @@
             'pop-in': 'popIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) forwards',
             'float': 'float 3s ease-in-out infinite',
             'pulse-glow': 'pulseGlow 2s infinite',
+            'dice-roll': 'diceRoll 0.45s cubic-bezier(0.34, 1.56, 0.64, 1)',
           },
           keyframes: {
             popIn: {
@@ -34,6 +35,11 @@
             pulseGlow: {
               '0%, 100%': { opacity: '1' },
               '50%': { opacity: '0.65' },
+            },
+            diceRoll: {
+              '0%': { transform: 'rotate(0deg) scale(0.85)' },
+              '50%': { transform: 'rotate(180deg) scale(1.15)' },
+              '100%': { transform: 'rotate(360deg) scale(1)' },
             }
           }
         }
@@ -41,32 +47,35 @@
     }
   </script>
   <style>
+    /* Theme Variables for Neon Dark & Pastel Light */
     :root {
       --bg-gradient: linear-gradient(135deg, #fdf2f8 0%, #f5f3ff 50%, #ecfeff 100%);
-      --card-bg: rgba(255, 255, 255, 0.82);
-      --card-border: rgba(236, 72, 153, 0.18);
-      --cell-bg: rgba(255, 255, 255, 0.9);
+      --card-bg: rgba(255, 255, 255, 0.84);
+      --card-border: rgba(236, 72, 153, 0.2);
+      --cell-bg: rgba(255, 255, 255, 0.92);
       --cell-hover: #fdf2f8;
       --x-color: #ec4899;
       --x-glow: rgba(236, 72, 153, 0.35);
       --o-color: #8b5cf6;
       --o-glow: rgba(139, 92, 246, 0.35);
       --text-main: #1e1b4b;
-      --text-muted: #64748b;
+      --ludo-board-bg: rgba(255, 255, 255, 0.95);
+      --ludo-grid-line: rgba(148, 163, 184, 0.35);
     }
 
     html.dark {
       --bg-gradient: radial-gradient(circle at top left, #1e1b4b 0%, #0f172a 55%, #170f29 100%);
-      --card-bg: rgba(30, 41, 59, 0.72);
+      --card-bg: rgba(30, 41, 59, 0.74);
       --card-border: rgba(244, 114, 182, 0.22);
-      --cell-bg: rgba(15, 23, 42, 0.75);
-      --cell-hover: rgba(51, 65, 85, 0.85);
+      --cell-bg: rgba(15, 23, 42, 0.78);
+      --cell-hover: rgba(51, 65, 85, 0.88);
       --x-color: #f472b6;
       --x-glow: rgba(244, 114, 182, 0.65);
       --o-color: #38bdf8;
       --o-glow: rgba(56, 189, 248, 0.65);
       --text-main: #f8fafc;
-      --text-muted: #94a3b8;
+      --ludo-board-bg: rgba(15, 23, 42, 0.92);
+      --ludo-grid-line: rgba(148, 163, 184, 0.22);
     }
 
     body {
@@ -87,6 +96,7 @@
       transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
     }
 
+    /* XO Board Styles */
     .board-cell {
       background: var(--cell-bg);
       border: 1px solid var(--card-border);
@@ -138,6 +148,71 @@
       }
     }
 
+    /* Ludo 15x15 Board Styles */
+    .ludo-board-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 520px;
+      aspect-ratio: 1 / 1;
+      background: var(--ludo-board-bg);
+      border-radius: 1.5rem;
+      padding: 10px;
+      box-shadow: 0 24px 50px -12px rgba(0, 0, 0, 0.35);
+      border: 2px solid var(--card-border);
+    }
+
+    .ludo-grid {
+      display: grid;
+      grid-template-columns: repeat(15, 1fr);
+      grid-template-rows: repeat(15, 1fr);
+      width: 100%;
+      height: 100%;
+      border: 1.5px solid var(--ludo-grid-line);
+      border-radius: 1rem;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .ludo-cell {
+      border: 0.5px solid var(--ludo-grid-line);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ludo-token {
+      width: 72%;
+      height: 72%;
+      border-radius: 9999px;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45), inset 0 2px 4px rgba(255, 255, 255, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.62rem;
+      font-weight: 900;
+      color: #ffffff;
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+      z-index: 10;
+    }
+
+    .ludo-token.movable {
+      cursor: pointer;
+      animation: tokenBounce 0.9s infinite ease-in-out;
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.95), 0 0 14px rgba(255, 255, 255, 0.85);
+      z-index: 25;
+    }
+
+    .ludo-token.movable:hover {
+      transform: scale(1.22);
+    }
+
+    @keyframes tokenBounce {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.14); }
+    }
+
     #confetti-canvas {
       position: fixed;
       top: 0;
@@ -145,7 +220,7 @@
       width: 100vw;
       height: 100vh;
       pointer-events: none;
-      z-index: 50;
+      z-index: 60;
     }
 
     ::-webkit-scrollbar {
@@ -160,43 +235,51 @@
     }
   </style>
 </head>
-<body class="flex flex-col items-center justify-between p-4 sm:p-6 md:p-8">
+<body class="flex flex-col items-center justify-between p-3 sm:p-6">
 
+  <!-- Confetti Canvas -->
   <canvas id="confetti-canvas"></canvas>
 
+  <!-- Toast Notification -->
   <div id="toast-box" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-4">
-    <div class="glass-panel px-5 py-2.5 rounded-full shadow-xl flex items-center gap-2 text-sm font-semibold">
+    <div class="glass-panel px-5 py-2.5 rounded-full shadow-xl flex items-center gap-2 text-xs sm:text-sm font-bold">
       <span id="toast-icon">✨</span>
       <span id="toast-msg">Notification</span>
     </div>
   </div>
 
-  <header class="w-full max-w-5xl flex flex-wrap items-center justify-between gap-4 mb-6">
+  <!-- Top Arcade Header with Instant Game Switcher -->
+  <header class="w-full max-w-6xl flex flex-wrap items-center justify-between gap-3 mb-5">
+    <!-- Brand -->
     <div class="flex items-center gap-3">
       <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-pink-500 via-purple-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-pink-500/25">
-        <span class="text-white font-black text-xl tracking-tighter">XO</span>
+        <span class="text-white font-black text-base tracking-tighter">X&amp;L</span>
       </div>
       <div>
-        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight bg-gradient-to-r from-pink-500 via-purple-400 to-cyan-400 bg-clip-text text-transparent">
-          XO Party
+        <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight bg-gradient-to-r from-pink-500 via-purple-400 to-cyan-400 bg-clip-text text-transparent">
+          XO &amp; Ludo Party
         </h1>
-        <p class="text-xs font-medium opacity-70">Global & Friends Edition</p>
+        <p class="text-[11px] font-medium opacity-70">Arcade Hub • اختر لعبتك واستمتع</p>
       </div>
     </div>
 
-    <div class="glass-panel p-1.5 rounded-2xl flex items-center gap-1 shadow-sm order-3 sm:order-2 w-full sm:w-auto justify-center">
-      <button id="btn-mode-ai" onclick="setGameMode('ai')" class="flex-1 sm:flex-initial px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-gradient-to-r from-pink-500 to-purple-600 text-white shadow-md">
-        🤖 vs Smart Bot
+    <!-- Instant Game Selector Pill -->
+    <div class="glass-panel p-1.5 rounded-2xl flex items-center gap-1.5 shadow-md order-3 md:order-2 w-full md:w-auto justify-center">
+      <button id="switch-game-xo" onclick="switchActiveGame('xo')" class="flex-1 md:flex-initial px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all bg-gradient-to-r from-pink-500 to-purple-600 text-white shadow-md flex items-center justify-center gap-1.5">
+        <span>❌⭕</span>
+        <span>XO Party</span>
       </button>
-      <button id="btn-mode-pvp" onclick="setGameMode('pvp')" class="flex-1 sm:flex-initial px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all opacity-75 hover:opacity-100">
-        👯 Pass & Play
+      <button id="switch-game-ludo" onclick="switchActiveGame('ludo')" class="flex-1 md:flex-initial px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all opacity-75 hover:opacity-100 flex items-center justify-center gap-1.5">
+        <span>🎲</span>
+        <span>Ludo Party</span>
       </button>
     </div>
 
-    <div class="flex items-center gap-2 order-2 sm:order-3">
+    <!-- Theme & Sound Utility Buttons -->
+    <div class="flex items-center gap-2 order-2 md:order-3">
       <button id="btn-theme" onclick="toggleTheme()" title="Switch Theme" class="glass-panel p-2.5 rounded-xl hover:scale-105 active:scale-95 transition-transform shadow-sm flex items-center gap-1.5 text-xs font-bold">
         <span id="theme-icon" class="text-base">🌙</span>
-        <span id="theme-label" class="hidden md:inline">Neon</span>
+        <span id="theme-label" class="hidden sm:inline">Neon</span>
       </button>
       <button id="btn-sound" onclick="toggleSound()" title="Toggle Sound" class="glass-panel p-2.5 rounded-xl hover:scale-105 active:scale-95 transition-transform shadow-sm flex items-center gap-1.5 text-xs font-bold">
         <span id="sound-icon" class="text-base">🔊</span>
@@ -204,48 +287,67 @@
     </div>
   </header>
 
-  <main class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-6 items-start my-auto">
+  <!-- ========================================================= -->
+  <!-- GAME 1: XO PARTY SECTION                                    -->
+  <!-- ========================================================= -->
+  <section id="xo-game-section" class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-6 items-start my-auto">
 
-    <section class="lg:col-span-7 flex flex-col items-center gap-5">
+    <!-- Left Column: XO Board & Controls -->
+    <div class="lg:col-span-7 flex flex-col items-center gap-5">
 
-      <div class="w-full glass-panel rounded-3xl p-4 shadow-lg">
-        <div id="pvp-controls" class="hidden grid-cols-1 sm:grid-cols-2 gap-3">
+      <!-- XO Mode & Bot Difficulty Bar -->
+      <div class="w-full glass-panel rounded-3xl p-4 shadow-lg flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-extrabold uppercase tracking-wider opacity-75">XO Mode</span>
+          <div class="flex items-center gap-1 bg-slate-500/10 p-1 rounded-xl">
+            <button id="btn-xo-mode-ai" onclick="setXoMode('ai')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-gradient-to-r from-pink-500 to-purple-600 text-white shadow transition-all">
+              🤖 vs Bot
+            </button>
+            <button id="btn-xo-mode-pvp" onclick="setXoMode('pvp')" class="px-3 py-1.5 rounded-lg text-xs font-bold opacity-75 hover:opacity-100 transition-all">
+              👯 2 Players
+            </button>
+          </div>
+        </div>
+
+        <!-- PvP Names -->
+        <div id="xo-pvp-controls" class="hidden grid-cols-1 sm:grid-cols-2 gap-3">
           <div class="flex items-center gap-2.5 bg-pink-500/10 border border-pink-500/25 rounded-2xl px-3.5 py-2">
             <span class="font-black text-pink-500 text-lg">X</span>
             <input id="input-player-x" type="text" maxlength="16" value="Maya" placeholder="Player X Name"
-              onchange="updatePlayerNames()"
-              class="w-full bg-transparent text-sm font-bold focus:outline-none placeholder-opacity-50" />
+              onchange="updateXoPlayerNames()"
+              class="w-full bg-transparent text-sm font-bold focus:outline-none" />
           </div>
           <div class="flex items-center gap-2.5 bg-cyan-500/10 border border-cyan-500/25 rounded-2xl px-3.5 py-2">
             <span class="font-black text-cyan-400 text-lg">O</span>
             <input id="input-player-o" type="text" maxlength="16" value="Chloe" placeholder="Player O Name"
-              onchange="updatePlayerNames()"
-              class="w-full bg-transparent text-sm font-bold focus:outline-none placeholder-opacity-50" />
+              onchange="updateXoPlayerNames()"
+              class="w-full bg-transparent text-sm font-bold focus:outline-none" />
           </div>
         </div>
 
-        <div id="ai-controls" class="flex flex-col gap-3">
+        <!-- AI Nickname + 4 Difficulty Levels -->
+        <div id="xo-ai-controls" class="flex flex-col gap-3">
           <div class="flex items-center gap-2.5 bg-pink-500/10 border border-pink-500/25 rounded-2xl px-3.5 py-2">
             <span class="font-black text-pink-500 text-lg">X</span>
-            <input id="input-player-solo" type="text" maxlength="16" placeholder="Enter your name for Global Rank..."
-              onchange="updatePlayerNames()"
+            <input id="input-player-solo" type="text" maxlength="16" placeholder="Your nickname for Global Leaderboard..."
+              onchange="updateXoPlayerNames()"
               class="w-full bg-transparent text-sm font-bold focus:outline-none" />
           </div>
-          
+
           <div class="grid grid-cols-4 gap-1.5 bg-slate-500/10 p-1.5 rounded-2xl">
-            <button id="btn-ai-easy" onclick="setAiDifficulty('easy')" class="py-2 px-2 rounded-xl text-xs font-bold transition-all opacity-70 hover:opacity-100 flex flex-col items-center">
+            <button id="btn-ai-easy" onclick="setAiDifficulty('easy')" class="py-2 px-1.5 rounded-xl text-xs font-bold transition-all opacity-70 hover:opacity-100 flex flex-col items-center">
               <span>😊 Easy</span>
               <span class="text-[10px] opacity-75">+10 pts</span>
             </button>
-            <button id="btn-ai-medium" onclick="setAiDifficulty('medium')" class="py-2 px-2 rounded-xl text-xs font-bold transition-all bg-blue-500 text-white shadow flex flex-col items-center">
+            <button id="btn-ai-medium" onclick="setAiDifficulty('medium')" class="py-2 px-1.5 rounded-xl text-xs font-bold transition-all bg-blue-500 text-white shadow flex flex-col items-center">
               <span>🤔 Medium</span>
               <span class="text-[10px] opacity-90">+25 pts</span>
             </button>
-            <button id="btn-ai-hard" onclick="setAiDifficulty('hard')" class="py-2 px-2 rounded-xl text-xs font-bold transition-all opacity-70 hover:opacity-100 flex flex-col items-center">
+            <button id="btn-ai-hard" onclick="setAiDifficulty('hard')" class="py-2 px-1.5 rounded-xl text-xs font-bold transition-all opacity-70 hover:opacity-100 flex flex-col items-center">
               <span>🔥 Hard</span>
               <span class="text-[10px] opacity-75">+50 pts</span>
             </button>
-            <button id="btn-ai-impossible" onclick="setAiDifficulty('impossible')" class="py-2 px-2 rounded-xl text-xs font-bold transition-all opacity-70 hover:opacity-100 flex flex-col items-center">
+            <button id="btn-ai-impossible" onclick="setAiDifficulty('impossible')" class="py-2 px-1.5 rounded-xl text-xs font-bold transition-all opacity-70 hover:opacity-100 flex flex-col items-center">
               <span>💀 Boss</span>
               <span class="text-[10px] opacity-75">+100 pts</span>
             </button>
@@ -253,23 +355,24 @@
         </div>
       </div>
 
-      <div class="w-full flex items-center justify-between gap-3 px-2">
+      <!-- Turn & Score Pills -->
+      <div class="w-full flex items-center justify-between gap-3 px-1">
         <div id="badge-x" class="flex-1 glass-panel rounded-2xl p-3 flex items-center justify-between border-2 border-pink-500 shadow-md shadow-pink-500/15 transition-all">
-          <div class="flex items-center gap-2.5 truncate">
+          <div class="flex items-center gap-2 truncate">
             <span class="w-7 h-7 rounded-lg bg-pink-500/20 text-pink-500 font-black flex items-center justify-center text-sm">X</span>
             <span id="label-name-x" class="font-bold text-sm truncate">Player</span>
           </div>
           <span id="session-score-x" class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-pink-500/15 text-pink-500">0</span>
         </div>
 
-        <div class="px-2 text-center min-w-[115px]">
-          <div id="turn-status" class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-pink-500 animate-pulse-glow">
+        <div class="px-2 text-center min-w-[110px]">
+          <div id="xo-turn-status" class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-pink-500 animate-pulse-glow">
             Your Turn
           </div>
         </div>
 
         <div id="badge-o" class="flex-1 glass-panel rounded-2xl p-3 flex items-center justify-between border-2 border-transparent opacity-70 transition-all">
-          <div class="flex items-center gap-2.5 truncate">
+          <div class="flex items-center gap-2 truncate">
             <span class="w-7 h-7 rounded-lg bg-cyan-500/20 text-cyan-400 font-black flex items-center justify-center text-sm">O</span>
             <span id="label-name-o" class="font-bold text-sm truncate">Bot</span>
           </div>
@@ -277,27 +380,29 @@
         </div>
       </div>
 
+      <!-- 3x3 XO Board -->
       <div class="relative w-full max-w-[360px] sm:max-w-[400px] aspect-square glass-panel rounded-3xl p-4 sm:p-5 shadow-2xl">
-        <div id="game-grid" class="w-full h-full grid grid-cols-3 grid-rows-3 gap-3 sm:gap-3.5"></div>
-        <svg id="win-svg" class="absolute inset-0 w-full h-full pointer-events-none hidden" viewBox="0 0 300 300">
-          <line id="win-line" x1="0" y1="0" x2="0" y2="0" stroke="#ec4899" stroke-width="10" stroke-linecap="round" />
+        <div id="xo-grid" class="w-full h-full grid grid-cols-3 grid-rows-3 gap-3 sm:gap-3.5"></div>
+        <svg id="xo-win-svg" class="absolute inset-0 w-full h-full pointer-events-none hidden" viewBox="0 0 300 300">
+          <line id="xo-win-line" x1="0" y1="0" x2="0" y2="0" stroke="#ec4899" stroke-width="10" stroke-linecap="round" />
         </svg>
       </div>
 
+      <!-- XO Action Buttons -->
       <div class="w-full max-w-[400px] flex items-center gap-3">
-        <button onclick="resetRound()" class="flex-1 py-3.5 px-5 rounded-2xl font-extrabold text-sm bg-gradient-to-r from-pink-500 via-purple-500 to-cyan-500 text-white shadow-lg shadow-purple-500/25 hover:opacity-95 hover:scale-[1.01] active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+        <button onclick="resetXoRound()" class="flex-1 py-3.5 px-5 rounded-2xl font-extrabold text-sm bg-gradient-to-r from-pink-500 via-purple-500 to-cyan-500 text-white shadow-lg shadow-purple-500/25 hover:opacity-95 hover:scale-[1.01] active:scale-[0.98] transition-all flex items-center justify-center gap-2">
           <span>🔄</span>
-          <span id="btn-reset-text">New Round</span>
+          <span id="btn-xo-reset-text">New Round</span>
         </button>
-        <button onclick="swapStartingPlayer()" title="Swap Who Starts First" class="glass-panel py-3.5 px-4 rounded-2xl font-bold text-sm hover:scale-105 active:scale-95 transition-all flex items-center gap-1.5">
+        <button onclick="swapXoStarter()" title="Swap Who Starts First" class="glass-panel py-3.5 px-4 rounded-2xl font-bold text-sm hover:scale-105 active:scale-95 transition-all flex items-center gap-1.5">
           <span>⇄</span>
           <span class="hidden sm:inline">Swap Starter</span>
         </button>
       </div>
-    </section>
+    </div>
 
+    <!-- Right Column: Global & Local Friends Leaderboards -->
     <aside class="lg:col-span-5 w-full glass-panel rounded-3xl p-5 sm:p-6 shadow-xl flex flex-col gap-4">
-      
       <div class="flex items-center gap-1.5 bg-slate-500/10 p-1 rounded-2xl">
         <button id="tab-global" onclick="switchLeaderboardTab('global')" class="flex-1 py-2 px-3 rounded-xl text-xs font-extrabold transition-all bg-gradient-to-r from-amber-500 to-pink-500 text-white shadow">
           🌍 Global Top 10
@@ -307,6 +412,7 @@
         </button>
       </div>
 
+      <!-- Global Leaderboard -->
       <div id="view-global-lb" class="flex flex-col gap-3">
         <div class="flex items-center justify-between">
           <div>
@@ -326,6 +432,7 @@
         </div>
       </div>
 
+      <!-- Local Friends Roster -->
       <div id="view-local-lb" class="hidden flex-col gap-4">
         <div class="flex items-center justify-between">
           <div>
@@ -333,9 +440,9 @@
               <span>🎉</span>
               <span>Local Party Roster</span>
             </h2>
-            <p class="text-[11px] opacity-70">For Pass & Play on this device</p>
+            <p class="text-[11px] opacity-70">Pass &amp; Play friends tracker</p>
           </div>
-          <button onclick="clearLeaderboard()" class="text-xs font-semibold opacity-60 hover:opacity-100 hover:text-pink-500 transition-colors px-2 py-1 rounded-lg">
+          <button onclick="clearXoLocalLeaderboard()" class="text-xs font-semibold opacity-60 hover:opacity-100 hover:text-pink-500 transition-colors px-2 py-1 rounded-lg">
             Reset
           </button>
         </div>
@@ -359,26 +466,306 @@
           </label>
         </div>
 
-        <div class="flex flex-col gap-2 max-h-[240px] overflow-y-auto pr-1" id="leaderboard-list"></div>
+        <div class="flex flex-col gap-2 max-h-[240px] overflow-y-auto pr-1" id="xo-local-leaderboard-list"></div>
+      </div>
+    </aside>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- GAME 2: LUDO PARTY SECTION (15x15 BOARD)                  -->
+  <!-- ========================================================= -->
+  <section id="ludo-game-section" class="hidden w-full max-w-6xl grid-cols-1 lg:grid-cols-12 gap-6 items-start my-auto">
+
+    <!-- Left Column: 15x15 Ludo Board -->
+    <div class="lg:col-span-7 flex flex-col items-center gap-4">
+      <div class="ludo-board-wrapper">
+        <div id="ludo-grid" class="ludo-grid"></div>
       </div>
 
-    </aside>
-  </main>
+      <!-- Ludo Quick Rules Legend -->
+      <div class="w-full max-w-[520px] glass-panel rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs font-semibold opacity-85">
+        <span>🎲 Roll <b>6</b> to enter board or get bonus roll</span>
+        <span>⭐ Safe Star = No capture</span>
+        <span>⚔️ Land on rival = Send home</span>
+      </div>
+    </div>
 
+    <!-- Right Column: Dice, Turn Status, Players & Setup -->
+    <aside class="lg:col-span-5 w-full glass-panel rounded-3xl p-5 sm:p-6 shadow-xl flex flex-col gap-5">
+
+      <!-- Active Turn & Dice Console -->
+      <div class="bg-slate-500/10 border border-slate-500/20 rounded-3xl p-4 flex flex-col items-center gap-3.5 text-center">
+        <div class="flex items-center gap-2">
+          <span id="ludo-turn-dot" class="w-3.5 h-3.5 rounded-full bg-rose-500 inline-block shadow"></span>
+          <span id="ludo-turn-label" class="text-sm sm:text-base font-extrabold">Red's Turn</span>
+        </div>
+
+        <p id="ludo-status-hint" class="text-xs opacity-75 min-h-[18px]">Roll the dice to begin!</p>
+
+        <!-- Animated Dice Box -->
+        <div class="flex items-center gap-4">
+          <button id="btn-roll-dice" onclick="handleHumanRollDice()"
+            class="w-20 h-20 rounded-3xl bg-gradient-to-br from-pink-500 via-purple-600 to-indigo-600 text-white shadow-xl shadow-purple-500/30 hover:scale-105 active:scale-95 transition-all flex flex-col items-center justify-center gap-0.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+            <span id="dice-face-emoji" class="text-3xl leading-none">🎲</span>
+            <span id="dice-number-text" class="text-[11px] font-black tracking-wider uppercase">ROLL</span>
+          </button>
+
+          <div class="text-left flex flex-col gap-1.5">
+            <div class="text-xs font-extrabold uppercase tracking-wider opacity-70">Controls</div>
+            <button onclick="resetLudoGame()" class="px-3.5 py-2 rounded-xl bg-slate-500/15 hover:bg-slate-500/25 text-xs font-bold transition-colors flex items-center gap-1.5">
+              <span>🔄</span>
+              <span>Restart Ludo</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Players Cards & Progress -->
+      <div class="flex flex-col gap-2" id="ludo-players-panel">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Match Setup (Player Count & Bot Seats) -->
+      <div class="border-t border-slate-500/15 pt-4 flex flex-col gap-3">
+        <div class="text-xs font-extrabold uppercase tracking-wider opacity-75">Game Setup (Apply &amp; Restart)</div>
+
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-bold">Players Count:</span>
+          <div class="flex items-center gap-1 bg-slate-500/10 p-1 rounded-xl">
+            <button id="btn-ludo-2p" onclick="setLudoPlayerCount(2)" class="px-3 py-1 rounded-lg text-xs font-bold bg-pink-500 text-white">2P</button>
+            <button id="btn-ludo-3p" onclick="setLudoPlayerCount(3)" class="px-3 py-1 rounded-lg text-xs font-bold opacity-75">3P</button>
+            <button id="btn-ludo-4p" onclick="setLudoPlayerCount(4)" class="px-3 py-1 rounded-lg text-xs font-bold opacity-75">4P</button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-bold">Opponent Style:</span>
+          <div class="flex items-center gap-1 bg-slate-500/10 p-1 rounded-xl">
+            <button id="btn-ludo-bot" onclick="setLudoBotMode(true)" class="px-3 py-1 rounded-lg text-xs font-bold bg-purple-600 text-white">🤖 vs Bot</button>
+            <button id="btn-ludo-friends" onclick="setLudoBotMode(false)" class="px-3 py-1 rounded-lg text-xs font-bold opacity-75">👯 Friends</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </section>
+
+  <!-- Subtle Footer -->
   <footer class="mt-6 text-center text-xs opacity-60">
-    XO Party • Global Leaderboard & 4-Level Smart AI
+    XO &amp; Ludo Party • Neon / Pastel Arcade • Sound &amp; Confetti Enabled
   </footer>
 
   <script>
+    // =========================================================
+    // FIREBASE REALTIME DATABASE URL FOR XO GLOBAL LEADERBOARD
+    // =========================================================
     const FIREBASE_DB_URL = "https://xo-party-aa55c-default-rtdb.firebaseio.com";
 
-    const WIN_PATTERNS = [
+    // =========================================================
+    // SHARED ARCADE STATE & AUDIO
+    // =========================================================
+    let arcadeState = {
+      activeGame: 'xo', // 'xo' | 'ludo'
+      soundEnabled: true,
+      darkMode: true
+    };
+
+    try {
+      const savedArc = localStorage.getItem('xo_ludo_arcade_prefs');
+      if (savedArc) {
+        const p = JSON.parse(savedArc);
+        if (typeof p.darkMode === 'boolean') arcadeState.darkMode = p.darkMode;
+        if (typeof p.soundEnabled === 'boolean') arcadeState.soundEnabled = p.soundEnabled;
+        if (p.activeGame === 'xo' || p.activeGame === 'ludo') arcadeState.activeGame = p.activeGame;
+      }
+    } catch (e) {}
+
+    function saveArcadePrefs() {
+      try {
+        localStorage.setItem('xo_ludo_arcade_prefs', JSON.stringify(arcadeState));
+      } catch (e) {}
+    }
+
+    let synth = null;
+    async function initAudio() {
+      if (!synth && window.Tone) {
+        await Tone.start();
+        synth = new Tone.PolySynth(Tone.Synth, {
+          oscillator: { type: 'triangle' },
+          envelope: { attack: 0.01, decay: 0.14, sustain: 0.05, release: 0.25 }
+        }).toDestination();
+        synth.volume.value = -8;
+      }
+    }
+
+    function playSound(type) {
+      if (!arcadeState.soundEnabled || !window.Tone) return;
+      initAudio().then(() => {
+        if (!synth) return;
+        const now = Tone.now();
+        if (type === 'X') synth.triggerAttackRelease('E5', '16n', now);
+        else if (type === 'O') synth.triggerAttackRelease('B4', '16n', now);
+        else if (type === 'dice') synth.triggerAttackRelease(['C4', 'G4'], '32n', now);
+        else if (type === 'move') synth.triggerAttackRelease('A4', '32n', now);
+        else if (type === 'capture') synth.triggerAttackRelease(['G4', 'C4'], '16n', now);
+        else if (type === 'win') {
+          synth.triggerAttackRelease(['C5', 'E5', 'G5', 'B5'], '8n', now);
+          setTimeout(() => synth.triggerAttackRelease(['E5', 'G5', 'B5', 'D6'], '4n'), 160);
+        } else if (type === 'tie') synth.triggerAttackRelease(['F4', 'D4'], '8n', now);
+        else if (type === 'click') synth.triggerAttackRelease('G5', '32n', now);
+      }).catch(() => {});
+    }
+
+    function switchActiveGame(game) {
+      arcadeState.activeGame = game;
+      saveArcadePrefs();
+      playSound('click');
+
+      const xoSec = document.getElementById('xo-game-section');
+      const ludoSec = document.getElementById('ludo-game-section');
+      const btnXo = document.getElementById('switch-game-xo');
+      const btnLudo = document.getElementById('switch-game-ludo');
+
+      if (game === 'xo') {
+        xoSec.classList.remove('hidden');
+        xoSec.classList.add('grid');
+        ludoSec.classList.add('hidden');
+        ludoSec.classList.remove('grid');
+
+        btnXo.className = 'flex-1 md:flex-initial px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all bg-gradient-to-r from-pink-500 to-purple-600 text-white shadow-md flex items-center justify-center gap-1.5';
+        btnLudo.className = 'flex-1 md:flex-initial px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all opacity-75 hover:opacity-100 flex items-center justify-center gap-1.5';
+        fetchGlobalLeaderboard();
+      } else {
+        ludoSec.classList.remove('hidden');
+        ludoSec.classList.add('grid');
+        xoSec.classList.add('hidden');
+        xoSec.classList.remove('grid');
+
+        btnLudo.className = 'flex-1 md:flex-initial px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all bg-gradient-to-r from-emerald-500 to-cyan-500 text-white shadow-md flex items-center justify-center gap-1.5';
+        btnXo.className = 'flex-1 md:flex-initial px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all opacity-75 hover:opacity-100 flex items-center justify-center gap-1.5';
+        renderLudoBoard();
+        renderLudoPlayersPanel();
+      }
+    }
+
+    function toggleTheme() {
+      arcadeState.darkMode = !arcadeState.darkMode;
+      applyTheme();
+      saveArcadePrefs();
+      playSound('click');
+    }
+
+    function applyTheme() {
+      const html = document.documentElement;
+      const icon = document.getElementById('theme-icon');
+      const label = document.getElementById('theme-label');
+      if (arcadeState.darkMode) {
+        html.classList.add('dark');
+        icon.textContent = '🌙';
+        label.textContent = 'Neon';
+      } else {
+        html.classList.remove('dark');
+        icon.textContent = '🌸';
+        label.textContent = 'Pastel';
+      }
+    }
+
+    function toggleSound() {
+      arcadeState.soundEnabled = !arcadeState.soundEnabled;
+      document.getElementById('sound-icon').textContent = arcadeState.soundEnabled ? '🔊' : '🔇';
+      saveArcadePrefs();
+      if (arcadeState.soundEnabled) playSound('click');
+    }
+
+    let toastTimer = null;
+    function showToast(icon, message) {
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-icon').textContent = icon;
+      document.getElementById('toast-msg').textContent = message;
+      box.classList.remove('opacity-0', '-translate-y-4');
+      box.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.remove('opacity-100', 'translate-y-0');
+        box.classList.add('opacity-0', '-translate-y-4');
+      }, 2700);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    // =========================================================
+    // CONFETTI CELEBRATION ENGINE
+    // =========================================================
+    const confettiCanvas = document.getElementById('confetti-canvas');
+    const ctx = confettiCanvas.getContext('2d');
+    let particles = [];
+    let animId = null;
+
+    function resizeConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeConfetti);
+
+    function launchConfetti() {
+      resizeConfetti();
+      const colors = ['#ec4899', '#a855f7', '#38bdf8', '#facc15', '#34d399', '#fb7185'];
+      particles = [];
+      for (let i = 0; i < 95; i++) {
+        particles.push({
+          x: confettiCanvas.width * 0.5 + (Math.random() - 0.5) * 220,
+          y: confettiCanvas.height * 0.42,
+          vx: (Math.random() - 0.5) * 16,
+          vy: (Math.random() - 0.85) * 18,
+          size: Math.random() * 8 + 5,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 12,
+          gravity: 0.42,
+          alpha: 1
+        });
+      }
+      if (animId) cancelAnimationFrame(animId);
+      animateConfetti();
+    }
+
+    function animateConfetti() {
+      ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      let active = false;
+      particles.forEach(p => {
+        if (p.alpha <= 0.02) return;
+        active = true;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += p.gravity;
+        p.vx *= 0.98;
+        p.rotation += p.vRot;
+        p.alpha -= 0.012;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.alpha);
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rotation * Math.PI) / 180);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+        ctx.restore();
+      });
+      if (active) animId = requestAnimationFrame(animateConfetti);
+      else ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+    }
+
+    // =========================================================
+    // XO PARTY LOGIC & FIREBASE GLOBAL LEADERBOARD
+    // =========================================================
+    const XO_WIN_PATTERNS = [
       [0, 1, 2], [3, 4, 5], [6, 7, 8],
       [0, 3, 6], [1, 4, 7], [2, 5, 8],
       [0, 4, 8], [2, 4, 6]
     ];
 
-    const LINE_COORDS = [
+    const XO_LINE_COORDS = [
       { x1: 25, y1: 50, x2: 275, y2: 50 },
       { x1: 25, y1: 150, x2: 275, y2: 150 },
       { x1: 25, y1: 250, x2: 275, y2: 250 },
@@ -396,19 +783,17 @@
       impossible: { label: 'Boss',   points: 100, color: 'bg-purple-600' }
     };
 
-    let state = {
+    let xoState = {
       board: Array(9).fill(null),
       currentTurn: 'X',
       startingPlayer: 'X',
       gameOver: false,
-      mode: 'ai',
+      mode: 'ai', // 'ai' | 'pvp'
       aiDifficulty: 'medium',
       playerX: 'Maya',
       playerO: 'Chloe',
       soloName: '',
       sessionWins: { X: 0, O: 0 },
-      soundEnabled: true,
-      darkMode: true,
       roster: [
         { name: 'Maya', wins: 0, losses: 0, ties: 0 },
         { name: 'Chloe', wins: 0, losses: 0, ties: 0 },
@@ -418,36 +803,31 @@
     };
 
     try {
-      const saved = localStorage.getItem('xo_party_state_v2');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed.roster && Array.isArray(parsed.roster)) state.roster = parsed.roster;
-        if (typeof parsed.darkMode === 'boolean') state.darkMode = parsed.darkMode;
-        if (typeof parsed.soundEnabled === 'boolean') state.soundEnabled = parsed.soundEnabled;
-        if (parsed.soloName) state.soloName = parsed.soloName;
+      const savedXo = localStorage.getItem('xo_party_state_v2');
+      if (savedXo) {
+        const parsed = JSON.parse(savedXo);
+        if (parsed.roster && Array.isArray(parsed.roster)) xoState.roster = parsed.roster;
+        if (parsed.soloName) xoState.soloName = parsed.soloName;
       }
     } catch (e) {}
 
-    function saveState() {
+    function saveXoState() {
       try {
         localStorage.setItem('xo_party_state_v2', JSON.stringify({
-          roster: state.roster,
-          darkMode: state.darkMode,
-          soundEnabled: state.soundEnabled,
-          soloName: state.soloName
+          roster: xoState.roster,
+          soloName: xoState.soloName
         }));
       } catch (e) {}
     }
 
     function getCleanFirebaseUrl() {
-      if (!FIREBASE_DB_URL) return null;
+      if (!FIREBASE_DB_URL || FIREBASE_DB_URL.includes("ضع_رابط")) return null;
       return FIREBASE_DB_URL.replace(/\/+$/, "");
     }
 
     async function submitGlobalWin(playerName, pointsEarned) {
       const baseUrl = getCleanFirebaseUrl();
       if (!baseUrl) return;
-
       const cleanName = playerName.trim() || 'Anonymous';
       const playerKey = encodeURIComponent(cleanName.toLowerCase().replace(/[.#$\[\]\/]/g, '_'));
       const playerUrl = `${baseUrl}/leaderboard/${playerKey}.json`;
@@ -455,28 +835,25 @@
       try {
         const res = await fetch(playerUrl);
         const existingData = await res.json();
-
         const currentPoints = existingData && typeof existingData.points === 'number' ? existingData.points : 0;
         const currentWins = existingData && typeof existingData.wins === 'number' ? existingData.wins : 0;
-
-        const updatedRecord = {
-          name: cleanName,
-          points: currentPoints + pointsEarned,
-          wins: currentWins + 1,
-          updatedAt: Date.now()
-        };
 
         await fetch(playerUrl, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(updatedRecord)
+          body: JSON.stringify({
+            name: cleanName,
+            points: currentPoints + pointsEarned,
+            wins: currentWins + 1,
+            updatedAt: Date.now()
+          })
         });
 
-        showToast('🌍', `+${pointsEarned} Global Pts added for ${cleanName}!`);
+        showToast('🌍', `+${pointsEarned} Global Pts for ${cleanName}!`);
         fetchGlobalLeaderboard();
       } catch (err) {
-        console.error('Global leaderboard error:', err);
-        showToast('❌', 'Could not sync global score');
+        console.warn('Global leaderboard sync offline/unavailable:', err);
+        showToast('📶', 'Offline mode: score kept locally');
       }
     }
 
@@ -487,6 +864,7 @@
 
       try {
         const res = await fetch(`${baseUrl}/leaderboard.json`);
+        if (!res.ok) throw new Error('Network response not ok');
         const data = await res.json();
 
         if (!data) {
@@ -502,13 +880,12 @@
         listEl.innerHTML = '';
         players.forEach((p, index) => {
           const rankIcon = index === 0 ? '👑' : index === 1 ? '🥈' : index === 2 ? '🥉' : `#${index + 1}`;
-          const isMe = state.soloName && p.name.toLowerCase() === state.soloName.trim().toLowerCase();
+          const isMe = xoState.soloName && p.name.toLowerCase() === xoState.soloName.trim().toLowerCase();
 
           const row = document.createElement('div');
           row.className = `flex items-center justify-between p-3 rounded-2xl border transition-all ${
             isMe ? 'bg-pink-500/15 border-pink-500/50 shadow-sm' : 'bg-slate-500/5 border-slate-500/15'
           }`;
-
           row.innerHTML = `
             <div class="flex items-center gap-2.5 truncate">
               <span class="w-6 text-center font-black text-sm">${rankIcon}</span>
@@ -524,7 +901,7 @@
           listEl.appendChild(row);
         });
       } catch (err) {
-        listEl.innerHTML = `<div class="text-center py-6 text-xs text-rose-400">Failed to load global scores.</div>`;
+        listEl.innerHTML = `<div class="text-center py-6 text-xs opacity-70">🌐 Global leaderboard offline — you can still play &amp; use Friends Party!</div>`;
       }
     }
 
@@ -550,41 +927,13 @@
       }
     }
 
-    let synth = null;
-    async function initAudio() {
-      if (!synth && window.Tone) {
-        await Tone.start();
-        synth = new Tone.PolySynth(Tone.Synth, {
-          oscillator: { type: 'triangle' },
-          envelope: { attack: 0.01, decay: 0.15, sustain: 0.05, release: 0.3 }
-        }).toDestination();
-        synth.volume.value = -8;
-      }
-    }
-
-    function playSound(type) {
-      if (!state.soundEnabled || !window.Tone) return;
-      initAudio().then(() => {
-        if (!synth) return;
-        const now = Tone.now();
-        if (type === 'X') synth.triggerAttackRelease('E5', '16n', now);
-        else if (type === 'O') synth.triggerAttackRelease('B4', '16n', now);
-        else if (type === 'win') {
-          synth.triggerAttackRelease(['C5', 'E5', 'G5', 'B5'], '8n', now);
-          setTimeout(() => synth.triggerAttackRelease(['E5', 'G5', 'B5', 'D6'], '4n'), 160);
-        } else if (type === 'tie') synth.triggerAttackRelease(['F4', 'D4'], '8n', now);
-        else if (type === 'click') synth.triggerAttackRelease('G5', '32n', now);
-      }).catch(() => {});
-    }
-
-    function renderBoard() {
-      const grid = document.getElementById('game-grid');
+    function renderXoBoard() {
+      const grid = document.getElementById('xo-grid');
       grid.innerHTML = '';
-
-      state.board.forEach((cell, idx) => {
+      xoState.board.forEach((cell, idx) => {
         const btn = document.createElement('button');
-        btn.className = `board-cell rounded-2xl flex items-center justify-center relative focus:outline-none ${cell ? 'occupied' : ''} ${state.gameOver ? 'game-over' : ''}`;
-        btn.onclick = () => handleCellClick(idx);
+        btn.className = `board-cell rounded-2xl flex items-center justify-center relative focus:outline-none ${cell ? 'occupied' : ''} ${xoState.gameOver ? 'game-over' : ''}`;
+        btn.onclick = () => handleXoCellClick(idx);
 
         if (cell === 'X') {
           btn.innerHTML = `
@@ -602,22 +951,22 @@
       });
     }
 
-    function updateHeaderAndBadges() {
-      const soloDisplay = state.soloName.trim() || 'You';
-      const nameX = state.mode === 'ai' ? soloDisplay : state.playerX;
-      const nameO = state.mode === 'ai' ? `Bot (${AI_CONFIG[state.aiDifficulty].label})` : state.playerO;
+    function updateXoBadges() {
+      const soloDisplay = xoState.soloName.trim() || 'You';
+      const nameX = xoState.mode === 'ai' ? soloDisplay : xoState.playerX;
+      const nameO = xoState.mode === 'ai' ? `Bot (${AI_CONFIG[xoState.aiDifficulty].label})` : xoState.playerO;
 
       document.getElementById('label-name-x').textContent = nameX;
       document.getElementById('label-name-o').textContent = nameO;
-      document.getElementById('session-score-x').textContent = state.sessionWins.X;
-      document.getElementById('session-score-o').textContent = state.sessionWins.O;
+      document.getElementById('session-score-x').textContent = xoState.sessionWins.X;
+      document.getElementById('session-score-o').textContent = xoState.sessionWins.O;
 
       const badgeX = document.getElementById('badge-x');
       const badgeO = document.getElementById('badge-o');
-      const statusEl = document.getElementById('turn-status');
+      const statusEl = document.getElementById('xo-turn-status');
 
-      if (!state.gameOver) {
-        if (state.currentTurn === 'X') {
+      if (!xoState.gameOver) {
+        if (xoState.currentTurn === 'X') {
           badgeX.className = 'flex-1 glass-panel rounded-2xl p-3 flex items-center justify-between border-2 border-pink-500 shadow-md shadow-pink-500/20 scale-[1.02] transition-all';
           badgeO.className = 'flex-1 glass-panel rounded-2xl p-3 flex items-center justify-between border-2 border-transparent opacity-65 transition-all';
           statusEl.textContent = `${nameX}'s Turn`;
@@ -631,45 +980,42 @@
       }
     }
 
-    function handleCellClick(index) {
-      if (state.gameOver || state.board[index] !== null) return;
-      if (state.mode === 'ai' && state.currentTurn === 'O') return;
+    function handleXoCellClick(index) {
+      if (xoState.gameOver || xoState.board[index] !== null) return;
+      if (xoState.mode === 'ai' && xoState.currentTurn === 'O') return;
+      makeXoMove(index, xoState.currentTurn);
 
-      makeMove(index, state.currentTurn);
-
-      if (!state.gameOver && state.mode === 'ai' && state.currentTurn === 'O') {
+      if (!xoState.gameOver && xoState.mode === 'ai' && xoState.currentTurn === 'O') {
         setTimeout(() => {
-          if (!state.gameOver) {
-            const aiMove = getBestAiMove();
-            if (aiMove !== -1) makeMove(aiMove, 'O');
+          if (!xoState.gameOver) {
+            const aiMove = getBestXoAiMove();
+            if (aiMove !== -1) makeXoMove(aiMove, 'O');
           }
         }, 350);
       }
     }
 
-    function makeMove(index, player) {
-      state.board[index] = player;
+    function makeXoMove(index, player) {
+      xoState.board[index] = player;
       playSound(player);
-      renderBoard();
+      renderXoBoard();
 
-      const winResult = checkWinner(state.board);
+      const winResult = checkXoWinner(xoState.board);
       if (winResult) {
-        handleWin(winResult);
+        handleXoWin(winResult);
         return;
       }
-
-      if (!state.board.includes(null)) {
-        handleTie();
+      if (!xoState.board.includes(null)) {
+        handleXoTie();
         return;
       }
-
-      state.currentTurn = state.currentTurn === 'X' ? 'O' : 'X';
-      updateHeaderAndBadges();
+      xoState.currentTurn = xoState.currentTurn === 'X' ? 'O' : 'X';
+      updateXoBadges();
     }
 
-    function checkWinner(board) {
-      for (let i = 0; i < WIN_PATTERNS.length; i++) {
-        const [a, b, c] = WIN_PATTERNS[i];
+    function checkXoWinner(board) {
+      for (let i = 0; i < XO_WIN_PATTERNS.length; i++) {
+        const [a, b, c] = XO_WIN_PATTERNS[i];
         if (board[a] && board[a] === board[b] && board[a] === board[c]) {
           return { winner: board[a], patternIndex: i, cells: [a, b, c] };
         }
@@ -677,20 +1023,18 @@
       return null;
     }
 
-    function handleWin({ winner, patternIndex, cells }) {
-      state.gameOver = true;
-      state.sessionWins[winner]++;
+    function handleXoWin({ winner, patternIndex, cells }) {
+      xoState.gameOver = true;
+      xoState.sessionWins[winner]++;
       playSound('win');
       launchConfetti();
 
-      const cellButtons = document.getElementById('game-grid').children;
-      cells.forEach(idx => {
-        cellButtons[idx].classList.add(winner === 'X' ? 'win-cell-x' : 'win-cell-o');
-      });
+      const cellButtons = document.getElementById('xo-grid').children;
+      cells.forEach(idx => cellButtons[idx].classList.add(winner === 'X' ? 'win-cell-x' : 'win-cell-o'));
 
-      const svg = document.getElementById('win-svg');
-      const line = document.getElementById('win-line');
-      const coords = LINE_COORDS[patternIndex];
+      const svg = document.getElementById('xo-win-svg');
+      const line = document.getElementById('xo-win-line');
+      const coords = XO_LINE_COORDS[patternIndex];
       line.setAttribute('x1', coords.x1);
       line.setAttribute('y1', coords.y1);
       line.setAttribute('x2', coords.x2);
@@ -698,81 +1042,81 @@
       line.setAttribute('stroke', winner === 'X' ? '#ec4899' : '#38bdf8');
       svg.classList.remove('hidden');
 
-      const soloDisplay = state.soloName.trim() || 'Player';
-      const nameX = state.mode === 'ai' ? soloDisplay : state.playerX;
-      const nameO = state.mode === 'ai' ? `Bot (${AI_CONFIG[state.aiDifficulty].label})` : state.playerO;
+      const soloDisplay = xoState.soloName.trim() || 'Player';
+      const nameX = xoState.mode === 'ai' ? soloDisplay : xoState.playerX;
+      const nameO = xoState.mode === 'ai' ? `Bot (${AI_CONFIG[xoState.aiDifficulty].label})` : xoState.playerO;
       const winnerName = winner === 'X' ? nameX : nameO;
       const loserName = winner === 'X' ? nameO : nameX;
 
-      const statusEl = document.getElementById('turn-status');
+      const statusEl = document.getElementById('xo-turn-status');
       statusEl.textContent = `🎉 ${winnerName} Wins!`;
       statusEl.className = `text-xs sm:text-sm font-black uppercase tracking-wider ${winner === 'X' ? 'text-pink-500' : 'text-cyan-400'}`;
 
-      document.getElementById('session-score-x').textContent = state.sessionWins.X;
-      document.getElementById('session-score-o').textContent = state.sessionWins.O;
-      document.getElementById('btn-reset-text').textContent = 'Play Next Round';
+      document.getElementById('session-score-x').textContent = xoState.sessionWins.X;
+      document.getElementById('session-score-o').textContent = xoState.sessionWins.O;
+      document.getElementById('btn-xo-reset-text').textContent = 'Play Next Round';
 
-      if (state.mode === 'pvp') {
-        recordMatchInLeaderboard(winnerName, loserName, false);
+      if (xoState.mode === 'pvp') {
+        recordXoLocalMatch(winnerName, loserName, false);
         handleWinnerStaysRotation(winner);
-      } else if (state.mode === 'ai' && winner === 'X') {
-        const pts = AI_CONFIG[state.aiDifficulty].points;
-        const playerNick = state.soloName.trim() || promptForNickname();
+      } else if (xoState.mode === 'ai' && winner === 'X') {
+        const pts = AI_CONFIG[xoState.aiDifficulty].points;
+        const playerNick = xoState.soloName.trim() || assignAutoNickname();
         submitGlobalWin(playerNick, pts);
       }
     }
 
-    function promptForNickname() {
-      const randomTag = Math.floor(100 + Math.random() * 900);
-      const fallback = `Player#${randomTag}`;
-      state.soloName = fallback;
-      document.getElementById('input-player-solo').value = fallback;
-      saveState();
-      return fallback;
+    function assignAutoNickname() {
+      const tag = Math.floor(100 + Math.random() * 900);
+      const nick = `Player#${tag}`;
+      xoState.soloName = nick;
+      document.getElementById('input-player-solo').value = nick;
+      saveXoState();
+      return nick;
     }
 
-    function handleTie() {
-      state.gameOver = true;
+    function handleXoTie() {
+      xoState.gameOver = true;
       playSound('tie');
-      const statusEl = document.getElementById('turn-status');
+      const statusEl = document.getElementById('xo-turn-status');
       statusEl.textContent = `🤝 It's a Tie!`;
       statusEl.className = 'text-xs sm:text-sm font-black uppercase tracking-wider text-purple-400';
-      document.getElementById('btn-reset-text').textContent = 'Play Next Round';
+      document.getElementById('btn-xo-reset-text').textContent = 'Play Next Round';
 
-      if (state.mode === 'pvp') {
-        recordMatchInLeaderboard(state.playerX, state.playerO, true);
+      if (xoState.mode === 'pvp') {
+        recordXoLocalMatch(xoState.playerX, xoState.playerO, true);
       }
     }
 
-    function resetRound() {
+    function resetXoRound() {
       playSound('click');
-      state.board = Array(9).fill(null);
-      state.gameOver = false;
-      state.currentTurn = state.startingPlayer;
-      document.getElementById('win-svg').classList.add('hidden');
-      document.getElementById('btn-reset-text').textContent = 'New Round';
-      renderBoard();
-      updateHeaderAndBadges();
+      xoState.board = Array(9).fill(null);
+      xoState.gameOver = false;
+      xoState.currentTurn = xoState.startingPlayer;
+      document.getElementById('xo-win-svg').classList.add('hidden');
+      document.getElementById('btn-xo-reset-text').textContent = 'New Round';
+      renderXoBoard();
+      updateXoBadges();
 
-      if (state.mode === 'ai' && state.currentTurn === 'O') {
+      if (xoState.mode === 'ai' && xoState.currentTurn === 'O') {
         setTimeout(() => {
-          const aiMove = getBestAiMove();
-          if (aiMove !== -1) makeMove(aiMove, 'O');
+          const aiMove = getBestXoAiMove();
+          if (aiMove !== -1) makeXoMove(aiMove, 'O');
         }, 350);
       }
     }
 
-    function swapStartingPlayer() {
-      state.startingPlayer = state.startingPlayer === 'X' ? 'O' : 'X';
-      resetRound();
-      const starterName = state.startingPlayer === 'X'
-        ? (state.mode === 'ai' ? (state.soloName.trim() || 'You') : state.playerX)
-        : (state.mode === 'ai' ? 'Bot' : state.playerO);
+    function swapXoStarter() {
+      xoState.startingPlayer = xoState.startingPlayer === 'X' ? 'O' : 'X';
+      resetXoRound();
+      const starterName = xoState.startingPlayer === 'X'
+        ? (xoState.mode === 'ai' ? (xoState.soloName.trim() || 'You') : xoState.playerX)
+        : (xoState.mode === 'ai' ? 'Bot' : xoState.playerO);
       showToast('⇄', `${starterName} goes first!`);
     }
 
-    function findWinningMove(board, player) {
-      for (const [a, b, c] of WIN_PATTERNS) {
+    function findXoWinningMove(board, player) {
+      for (const [a, b, c] of XO_WIN_PATTERNS) {
         const line = [board[a], board[b], board[c]];
         if (line.filter(v => v === player).length === 2 && line.includes(null)) {
           if (board[a] === null) return a;
@@ -783,49 +1127,44 @@
       return -1;
     }
 
-    function getBestAiMove() {
-      const available = state.board.map((v, i) => v === null ? i : null).filter(v => v !== null);
+    function getBestXoAiMove() {
+      const available = xoState.board.map((v, i) => v === null ? i : null).filter(v => v !== null);
       if (available.length === 0) return -1;
-
-      const diff = state.aiDifficulty;
+      const diff = xoState.aiDifficulty;
 
       if (diff === 'easy') {
-        if (Math.random() < 0.85) {
-          return available[Math.floor(Math.random() * available.length)];
-        }
-        const block = findWinningMove(state.board, 'X');
+        if (Math.random() < 0.85) return available[Math.floor(Math.random() * available.length)];
+        const block = findXoWinningMove(xoState.board, 'X');
         return block !== -1 ? block : available[Math.floor(Math.random() * available.length)];
       }
 
       if (diff === 'medium') {
-        const win = findWinningMove(state.board, 'O');
+        const win = findXoWinningMove(xoState.board, 'O');
         if (win !== -1) return win;
-
         if (Math.random() < 0.65) {
-          const block = findWinningMove(state.board, 'X');
+          const block = findXoWinningMove(xoState.board, 'X');
           if (block !== -1) return block;
         }
-        if (state.board[4] === null && Math.random() < 0.5) return 4;
+        if (xoState.board[4] === null && Math.random() < 0.5) return 4;
         return available[Math.floor(Math.random() * available.length)];
       }
 
       if (diff === 'hard' && Math.random() < 0.22) {
-        const win = findWinningMove(state.board, 'O');
+        const win = findXoWinningMove(xoState.board, 'O');
         if (win !== -1) return win;
-        const block = findWinningMove(state.board, 'X');
+        const block = findXoWinningMove(xoState.board, 'X');
         if (block !== -1) return block;
         return available[Math.floor(Math.random() * available.length)];
       }
 
-      if (available.length === 8 && state.board[4] === null) return 4;
+      if (available.length === 8 && xoState.board[4] === null) return 4;
 
       let bestScore = -Infinity;
       let move = available[0];
-
       for (let idx of available) {
-        state.board[idx] = 'O';
-        let score = minimax(state.board, 0, false);
-        state.board[idx] = null;
+        xoState.board[idx] = 'O';
+        let score = xoMinimax(xoState.board, 0, false);
+        xoState.board[idx] = null;
         if (score > bestScore) {
           bestScore = score;
           move = idx;
@@ -834,8 +1173,8 @@
       return move;
     }
 
-    function minimax(board, depth, isMaximizing) {
-      const result = checkWinner(board);
+    function xoMinimax(board, depth, isMaximizing) {
+      const result = checkXoWinner(board);
       if (result) return result.winner === 'O' ? 10 - depth : depth - 10;
       if (!board.includes(null)) return 0;
 
@@ -844,7 +1183,7 @@
         for (let i = 0; i < 9; i++) {
           if (board[i] === null) {
             board[i] = 'O';
-            bestScore = Math.max(bestScore, minimax(board, depth + 1, false));
+            bestScore = Math.max(bestScore, xoMinimax(board, depth + 1, false));
             board[i] = null;
           }
         }
@@ -854,7 +1193,7 @@
         for (let i = 0; i < 9; i++) {
           if (board[i] === null) {
             board[i] = 'X';
-            bestScore = Math.min(bestScore, minimax(board, depth + 1, true));
+            bestScore = Math.min(bestScore, xoMinimax(board, depth + 1, true));
             board[i] = null;
           }
         }
@@ -865,18 +1204,16 @@
     function ensurePlayerInRoster(name) {
       const clean = name.trim();
       if (!clean) return;
-      if (!state.roster.find(p => p.name.toLowerCase() === clean.toLowerCase())) {
-        state.roster.push({ name: clean, wins: 0, losses: 0, ties: 0 });
+      if (!xoState.roster.find(p => p.name.toLowerCase() === clean.toLowerCase())) {
+        xoState.roster.push({ name: clean, wins: 0, losses: 0, ties: 0 });
       }
     }
 
-    function recordMatchInLeaderboard(p1Name, p2Name, isTie) {
+    function recordXoLocalMatch(p1Name, p2Name, isTie) {
       ensurePlayerInRoster(p1Name);
       ensurePlayerInRoster(p2Name);
-
-      const p1 = state.roster.find(p => p.name.toLowerCase() === p1Name.trim().toLowerCase());
-      const p2 = state.roster.find(p => p.name.toLowerCase() === p2Name.trim().toLowerCase());
-
+      const p1 = xoState.roster.find(p => p.name.toLowerCase() === p1Name.trim().toLowerCase());
+      const p2 = xoState.roster.find(p => p.name.toLowerCase() === p2Name.trim().toLowerCase());
       if (isTie) {
         if (p1) p1.ties++;
         if (p2) p2.ties++;
@@ -884,29 +1221,24 @@
         if (p1) p1.wins++;
         if (p2) p2.losses++;
       }
-      saveState();
-      renderLeaderboard();
+      saveXoState();
+      renderXoLocalLeaderboard();
     }
 
     function handleWinnerStaysRotation(winnerSide) {
       const winnerStays = document.getElementById('toggle-winner-stays').checked;
-      if (!winnerStays || state.roster.length < 3) return;
-
-      const activeX = state.playerX.trim().toLowerCase();
-      const activeO = state.playerO.trim().toLowerCase();
-      const waitingFriends = state.roster.filter(p =>
-        p.name.toLowerCase() !== activeX && p.name.toLowerCase() !== activeO
-      );
-
-      if (waitingFriends.length > 0) {
-        const nextChallenger = waitingFriends[state.rotationQueueIndex % waitingFriends.length];
-        state.rotationQueueIndex++;
-
+      if (!winnerStays || xoState.roster.length < 3) return;
+      const activeX = xoState.playerX.trim().toLowerCase();
+      const activeO = xoState.playerO.trim().toLowerCase();
+      const waiting = xoState.roster.filter(p => p.name.toLowerCase() !== activeX && p.name.toLowerCase() !== activeO);
+      if (waiting.length > 0) {
+        const nextChallenger = waiting[xoState.rotationQueueIndex % waiting.length];
+        xoState.rotationQueueIndex++;
         if (winnerSide === 'X') {
-          state.playerO = nextChallenger.name;
+          xoState.playerO = nextChallenger.name;
           document.getElementById('input-player-o').value = nextChallenger.name;
         } else {
-          state.playerX = nextChallenger.name;
+          xoState.playerX = nextChallenger.name;
           document.getElementById('input-player-x').value = nextChallenger.name;
         }
         showToast('👑', `Winner stays! Up next: ${nextChallenger.name}`);
@@ -918,57 +1250,54 @@
       const input = document.getElementById('input-new-friend');
       const name = input.value.trim();
       if (!name) return;
-
-      if (state.roster.find(p => p.name.toLowerCase() === name.toLowerCase())) {
+      if (xoState.roster.find(p => p.name.toLowerCase() === name.toLowerCase())) {
         showToast('👯', `${name} is already in the group!`);
         input.value = '';
         return;
       }
-
-      state.roster.push({ name, wins: 0, losses: 0, ties: 0 });
+      xoState.roster.push({ name, wins: 0, losses: 0, ties: 0 });
       input.value = '';
       playSound('click');
-      saveState();
-      renderLeaderboard();
+      saveXoState();
+      renderXoLocalLeaderboard();
       showToast('✨', `${name} joined the party!`);
     }
 
-    function selectFriendForMatch(name) {
-      if (state.mode !== 'pvp') setGameMode('pvp');
-      if (state.playerX.toLowerCase() === name.toLowerCase()) {
+    function selectFriendForXoMatch(name) {
+      if (xoState.mode !== 'pvp') setXoMode('pvp');
+      if (xoState.playerX.toLowerCase() === name.toLowerCase()) {
         showToast('ℹ️', `${name} is already playing as X!`);
         return;
       }
-      state.playerO = name;
+      xoState.playerO = name;
       document.getElementById('input-player-o').value = name;
-      resetRound();
+      resetXoRound();
       showToast('🎮', `${name} stepped up as O!`);
     }
 
-    function renderLeaderboard() {
-      const container = document.getElementById('leaderboard-list');
+    function renderXoLocalLeaderboard() {
+      const container = document.getElementById('xo-local-leaderboard-list');
       container.innerHTML = '';
-      const sorted = [...state.roster].sort((a, b) => (b.wins - a.wins) || (b.ties - a.ties));
+      const sorted = [...xoState.roster].sort((a, b) => (b.wins - a.wins) || (b.ties - a.ties));
 
       sorted.forEach((player, idx) => {
-        const isPlayingX = state.mode === 'pvp' && player.name.toLowerCase() === state.playerX.toLowerCase();
-        const isPlayingO = state.mode === 'pvp' && player.name.toLowerCase() === state.playerO.toLowerCase();
+        const isX = xoState.mode === 'pvp' && player.name.toLowerCase() === xoState.playerX.toLowerCase();
+        const isO = xoState.mode === 'pvp' && player.name.toLowerCase() === xoState.playerO.toLowerCase();
         const medal = idx === 0 && player.wins > 0 ? '👑' : idx === 1 && player.wins > 0 ? '🥈' : idx === 2 && player.wins > 0 ? '🥉' : '🎀';
 
         const row = document.createElement('div');
-        row.onclick = () => selectFriendForMatch(player.name);
+        row.onclick = () => selectFriendForXoMatch(player.name);
         row.className = `flex items-center justify-between p-2.5 rounded-2xl border transition-all cursor-pointer hover:scale-[1.01] ${
-          isPlayingX ? 'bg-pink-500/15 border-pink-500/40' :
-          isPlayingO ? 'bg-cyan-500/15 border-cyan-500/40' :
+          isX ? 'bg-pink-500/15 border-pink-500/40' :
+          isO ? 'bg-cyan-500/15 border-cyan-500/40' :
           'bg-slate-500/5 border-slate-500/15 hover:bg-slate-500/10'
         }`;
-
         row.innerHTML = `
           <div class="flex items-center gap-2 truncate">
             <span class="text-sm">${medal}</span>
             <span class="font-bold text-xs truncate">${escapeHtml(player.name)}</span>
-            ${isPlayingX ? '<span class="text-[9px] font-black px-1.5 py-0.5 rounded bg-pink-500 text-white">X</span>' : ''}
-            ${isPlayingO ? '<span class="text-[9px] font-black px-1.5 py-0.5 rounded bg-cyan-500 text-slate-900">O</span>' : ''}
+            ${isX ? '<span class="text-[9px] font-black px-1.5 py-0.5 rounded bg-pink-500 text-white">X</span>' : ''}
+            ${isO ? '<span class="text-[9px] font-black px-1.5 py-0.5 rounded bg-cyan-500 text-slate-900">O</span>' : ''}
           </div>
           <div class="flex items-center gap-1.5 text-[11px] font-bold shrink-0">
             <span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400">${player.wins}W</span>
@@ -980,207 +1309,555 @@
       });
     }
 
-    function clearLeaderboard() {
-      state.roster = state.roster.map(p => ({ ...p, wins: 0, losses: 0, ties: 0 }));
-      state.sessionWins = { X: 0, O: 0 };
-      saveState();
-      renderLeaderboard();
-      updateHeaderAndBadges();
-      showToast('🧹', 'Local scores reset!');
+    function clearXoLocalLeaderboard() {
+      xoState.roster = xoState.roster.map(p => ({ ...p, wins: 0, losses: 0, ties: 0 }));
+      xoState.sessionWins = { X: 0, O: 0 };
+      saveXoState();
+      renderXoLocalLeaderboard();
+      updateXoBadges();
+      showToast('🧹', 'Local XO scores reset!');
     }
 
-    function setGameMode(mode) {
-      state.mode = mode;
-      state.sessionWins = { X: 0, O: 0 };
+    function setXoMode(mode) {
+      xoState.mode = mode;
+      xoState.sessionWins = { X: 0, O: 0 };
       playSound('click');
 
-      const btnPvp = document.getElementById('btn-mode-pvp');
-      const btnAi = document.getElementById('btn-mode-ai');
-      const pvpCtrl = document.getElementById('pvp-controls');
-      const aiCtrl = document.getElementById('ai-controls');
+      const btnPvp = document.getElementById('btn-xo-mode-pvp');
+      const btnAi = document.getElementById('btn-xo-mode-ai');
+      const pvpCtrl = document.getElementById('xo-pvp-controls');
+      const aiCtrl = document.getElementById('xo-ai-controls');
 
       if (mode === 'pvp') {
-        btnPvp.className = 'flex-1 sm:flex-initial px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-gradient-to-r from-pink-500 to-purple-600 text-white shadow-md';
-        btnAi.className = 'flex-1 sm:flex-initial px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all opacity-75 hover:opacity-100';
+        btnPvp.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-gradient-to-r from-pink-500 to-purple-600 text-white shadow transition-all';
+        btnAi.className = 'px-3 py-1.5 rounded-lg text-xs font-bold opacity-75 hover:opacity-100 transition-all';
         pvpCtrl.classList.remove('hidden');
+        pvpCtrl.classList.add('grid');
         aiCtrl.classList.add('hidden');
         switchLeaderboardTab('local');
       } else {
-        btnAi.className = 'flex-1 sm:flex-initial px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-gradient-to-r from-pink-500 to-purple-600 text-white shadow-md';
-        btnPvp.className = 'flex-1 sm:flex-initial px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all opacity-75 hover:opacity-100';
+        btnAi.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-gradient-to-r from-pink-500 to-purple-600 text-white shadow transition-all';
+        btnPvp.className = 'px-3 py-1.5 rounded-lg text-xs font-bold opacity-75 hover:opacity-100 transition-all';
         aiCtrl.classList.remove('hidden');
         pvpCtrl.classList.add('hidden');
+        pvpCtrl.classList.remove('grid');
         switchLeaderboardTab('global');
       }
-
-      resetRound();
-      renderLeaderboard();
+      resetXoRound();
+      renderXoLocalLeaderboard();
     }
 
     function setAiDifficulty(diff) {
-      state.aiDifficulty = diff;
+      xoState.aiDifficulty = diff;
       playSound('click');
-
       ['easy', 'medium', 'hard', 'impossible'].forEach(level => {
         const btn = document.getElementById(`btn-ai-${level}`);
         if (level === diff) {
-          btn.className = `py-2 px-2 rounded-xl text-xs font-bold transition-all ${AI_CONFIG[level].color} text-white shadow flex flex-col items-center`;
+          btn.className = `py-2 px-1.5 rounded-xl text-xs font-bold transition-all ${AI_CONFIG[level].color} text-white shadow flex flex-col items-center`;
         } else {
-          btn.className = 'py-2 px-2 rounded-xl text-xs font-bold transition-all opacity-70 hover:opacity-100 flex flex-col items-center';
+          btn.className = 'py-2 px-1.5 rounded-xl text-xs font-bold transition-all opacity-70 hover:opacity-100 flex flex-col items-center';
         }
       });
-
-      resetRound();
+      resetXoRound();
     }
 
-    function updatePlayerNames() {
-      const px = document.getElementById('input-player-x').value.trim() || 'Player X';
-      const po = document.getElementById('input-player-o').value.trim() || 'Player O';
-      const ps = document.getElementById('input-player-solo').value.trim();
-
-      state.playerX = px;
-      state.playerO = po;
-      state.soloName = ps;
-      saveState();
-
-      if (state.mode === 'pvp') {
-        ensurePlayerInRoster(px);
-        ensurePlayerInRoster(po);
-        renderLeaderboard();
+    function updateXoPlayerNames() {
+      xoState.playerX = document.getElementById('input-player-x').value.trim() || 'Player X';
+      xoState.playerO = document.getElementById('input-player-o').value.trim() || 'Player O';
+      xoState.soloName = document.getElementById('input-player-solo').value.trim();
+      saveXoState();
+      if (xoState.mode === 'pvp') {
+        ensurePlayerInRoster(xoState.playerX);
+        ensurePlayerInRoster(xoState.playerO);
+        renderXoLocalLeaderboard();
       }
-      updateHeaderAndBadges();
+      updateXoBadges();
     }
 
-    function toggleTheme() {
-      state.darkMode = !state.darkMode;
-      applyTheme();
-      saveState();
+    // =========================================================
+    // LUDO PARTY ENGINE (15x15 CLASSIC BOARD)
+    // =========================================================
+    // 52-cell clockwise outer track coordinates [row, col] (0-indexed 0..14)
+    const LUDO_OUTER_TRACK = [
+      [6, 1], [6, 2], [6, 3], [6, 4], [6, 5],   // 0..4 (Red start at [6,1])
+      [5, 6], [4, 6], [3, 6], [2, 6], [1, 6], [0, 6], // 5..10
+      [0, 7], [0, 8], // 11..12
+      [1, 8], [2, 8], [3, 8], [4, 8], [5, 8], // 13..17
+      [6, 9], [6, 10], [6, 11], [6, 12], [6, 13], [6, 14], // 18..23 (Green start at [1,8] -> track idx 13)
+      [7, 14], [8, 14], // 24..25
+      [8, 13], [8, 12], [8, 11], [8, 10], [8, 9], // 26..30
+      [9, 8], [10, 8], [11, 8], [12, 8], [13, 8], [14, 8], // 31..36 (Yellow start at [13,8] -> track idx 26? Let's align accurately!)
+      [14, 7], [14, 6], // 37..38
+      [13, 6], [12, 6], [11, 6], [10, 6], [9, 6], // 39..43
+      [8, 5], [8, 4], [8, 3], [8, 2], [8, 1], [8, 0], // 44..49 (Blue start at [13,6] -> let's map each player's start index cleanly)
+      [7, 0], [6, 0] // 50..51
+    ];
+
+    // Safe star squares on the 52-cell track (0-indexed)
+    const LUDO_SAFE_INDICES = new Set([0, 8, 13, 21, 26, 34, 39, 47]);
+
+    const LUDO_PLAYERS_META = [
+      {
+        id: 'red',
+        name: 'Red',
+        hex: '#ef4444',
+        bgClass: 'bg-rose-500',
+        softClass: 'bg-rose-500/15 border-rose-500/40',
+        startTrackIdx: 0,
+        homeStretch: [[7, 1], [7, 2], [7, 3], [7, 4], [7, 5], [7, 6]],
+        yardSlots: [[2, 2], [2, 3], [3, 2], [3, 3]]
+      },
+      {
+        id: 'green',
+        name: 'Green',
+        hex: '#10b981',
+        bgClass: 'bg-emerald-500',
+        softClass: 'bg-emerald-500/15 border-emerald-500/40',
+        startTrackIdx: 13,
+        homeStretch: [[1, 7], [2, 7], [3, 7], [4, 7], [5, 7], [6, 7]],
+        yardSlots: [[2, 11], [2, 12], [3, 11], [3, 12]]
+      },
+      {
+        id: 'yellow',
+        name: 'Yellow',
+        hex: '#f59e0b',
+        bgClass: 'bg-amber-500',
+        softClass: 'bg-amber-500/15 border-amber-500/40',
+        startTrackIdx: 26,
+        homeStretch: [[7, 13], [7, 12], [7, 11], [7, 10], [7, 9], [7, 8]],
+        yardSlots: [[11, 11], [11, 12], [12, 11], [12, 12]]
+      },
+      {
+        id: 'blue',
+        name: 'Blue',
+        hex: '#3b82f6',
+        bgClass: 'bg-blue-500',
+        softClass: 'bg-blue-500/15 border-blue-500/40',
+        startTrackIdx: 39,
+        homeStretch: [[13, 7], [12, 7], [11, 7], [10, 7], [9, 7], [8, 7]],
+        yardSlots: [[11, 2], [11, 3], [12, 2], [12, 3]]
+      }
+    ];
+
+    // Token progress: -1 = in yard, 0..50 = outer track steps from start, 51..55 = home stretch, 56 = home finish
+    let ludoState = {
+      playerCount: 2, // 2 | 3 | 4
+      vsBot: true,
+      currentPlayerIdx: 0,
+      diceValue: null,
+      phase: 'roll', // 'roll' | 'select' | 'gameover'
+      winner: null,
+      tokens: {} // e.g. { red: [-1, -1, -1, -1], green: [-1, -1, -1, -1] }
+    };
+
+    function getActiveLudoPlayers() {
+      if (ludoState.playerCount === 2) {
+        // Opposite corners (Red vs Yellow) for classic 2-player Ludo
+        return [LUDO_PLAYERS_META[0], LUDO_PLAYERS_META[2]].map((p, idx) => ({
+          ...p,
+          isBot: ludoState.vsBot && idx > 0,
+          label: ludoState.vsBot && idx > 0 ? `${p.name} Bot` : p.name
+        }));
+      }
+      const slice = LUDO_PLAYERS_META.slice(0, ludoState.playerCount);
+      return slice.map((p, idx) => ({
+        ...p,
+        isBot: ludoState.vsBot && idx > 0,
+        label: ludoState.vsBot && idx > 0 ? `${p.name} Bot` : p.name
+      }));
+    }
+
+    function resetLudoGame() {
       playSound('click');
+      const players = getActiveLudoPlayers();
+      ludoState.currentPlayerIdx = 0;
+      ludoState.diceValue = null;
+      ludoState.phase = 'roll';
+      ludoState.winner = null;
+      ludoState.tokens = {};
+      players.forEach(p => {
+        ludoState.tokens[p.id] = [-1, -1, -1, -1];
+      });
+      document.getElementById('dice-face-emoji').textContent = '🎲';
+      document.getElementById('dice-number-text').textContent = 'ROLL';
+      setLudoHint('Roll the dice to start!');
+      renderLudoBoard();
+      renderLudoPlayersPanel();
+      scheduleLudoBotIfNeeded();
     }
 
-    function applyTheme() {
-      const html = document.documentElement;
-      const icon = document.getElementById('theme-icon');
-      const label = document.getElementById('theme-label');
+    function setLudoPlayerCount(count) {
+      ludoState.playerCount = count;
+      [2, 3, 4].forEach(c => {
+        const b = document.getElementById(`btn-ludo-${c}p`);
+        b.className = c === count
+          ? 'px-3 py-1 rounded-lg text-xs font-bold bg-pink-500 text-white'
+          : 'px-3 py-1 rounded-lg text-xs font-bold opacity-75';
+      });
+      resetLudoGame();
+    }
 
-      if (state.darkMode) {
-        html.classList.add('dark');
-        icon.textContent = '🌙';
-        label.textContent = 'Neon';
-      } else {
-        html.classList.remove('dark');
-        icon.textContent = '🌸';
-        label.textContent = 'Pastel';
+    function setLudoBotMode(vsBot) {
+      ludoState.vsBot = vsBot;
+      document.getElementById('btn-ludo-bot').className = vsBot
+        ? 'px-3 py-1 rounded-lg text-xs font-bold bg-purple-600 text-white'
+        : 'px-3 py-1 rounded-lg text-xs font-bold opacity-75';
+      document.getElementById('btn-ludo-friends').className = !vsBot
+        ? 'px-3 py-1 rounded-lg text-xs font-bold bg-purple-600 text-white'
+        : 'px-3 py-1 rounded-lg text-xs font-bold opacity-75';
+      resetLudoGame();
+    }
+
+    function setLudoHint(msg) {
+      document.getElementById('ludo-status-hint').textContent = msg;
+    }
+
+    function getTokenCoords(playerMeta, tokenIndex, progress) {
+      if (progress === -1) {
+        return playerMeta.yardSlots[tokenIndex];
       }
+      if (progress >= 0 && progress <= 50) {
+        const globalIdx = (playerMeta.startTrackIdx + progress) % 52;
+        return LUDO_OUTER_TRACK[globalIdx];
+      }
+      if (progress >= 51 && progress <= 55) {
+        return playerMeta.homeStretch[progress - 51];
+      }
+      // Progress 56 = finished center goal
+      return playerMeta.homeStretch[5];
     }
 
-    function toggleSound() {
-      state.soundEnabled = !state.soundEnabled;
-      document.getElementById('sound-icon').textContent = state.soundEnabled ? '🔊' : '🔇';
-      saveState();
-      if (state.soundEnabled) playSound('click');
+    function getOuterGlobalIndex(playerMeta, progress) {
+      if (progress >= 0 && progress <= 50) {
+        return (playerMeta.startTrackIdx + progress) % 52;
+      }
+      return null;
     }
 
-    let toastTimer = null;
-    function showToast(icon, message) {
-      const box = document.getElementById('toast-box');
-      document.getElementById('toast-icon').textContent = icon;
-      document.getElementById('toast-msg').textContent = message;
-
-      box.classList.remove('opacity-0', '-translate-y-4');
-      box.classList.add('opacity-100', 'translate-y-0');
-
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        box.classList.remove('opacity-100', 'translate-y-0');
-        box.classList.add('opacity-0', '-translate-y-4');
-      }, 2800);
+    function getMovableTokenIndices(playerMeta, dice) {
+      const pTokens = ludoState.tokens[playerMeta.id] || [];
+      const movable = [];
+      pTokens.forEach((prog, idx) => {
+        if (prog === -1) {
+          if (dice === 6) movable.push(idx);
+        } else if (prog + dice <= 56) {
+          movable.push(idx);
+        }
+      });
+      return movable;
     }
 
-    function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, m => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[m]));
+    function handleHumanRollDice() {
+      const players = getActiveLudoPlayers();
+      const current = players[ludoState.currentPlayerIdx];
+      if (!current || current.isBot || ludoState.phase !== 'roll') return;
+      performDiceRoll(current);
     }
 
-    const confettiCanvas = document.getElementById('confetti-canvas');
-    const ctx = confettiCanvas.getContext('2d');
-    let particles = [];
-    let animId = null;
+    function performDiceRoll(playerMeta) {
+      ludoState.phase = 'animating';
+      document.getElementById('btn-roll-dice').disabled = true;
+      playSound('dice');
 
-    function resizeConfetti() {
-      confettiCanvas.width = window.innerWidth;
-      confettiCanvas.height = window.innerHeight;
+      const diceEmojiBtn = document.getElementById('btn-roll-dice');
+      diceEmojiBtn.classList.remove('animate-dice-roll');
+      void diceEmojiBtn.offsetWidth;
+      diceEmojiBtn.classList.add('animate-dice-roll');
+
+      const faces = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+      const rolled = Math.floor(Math.random() * 6) + 1;
+      ludoState.diceValue = rolled;
+
+      setTimeout(() => {
+        document.getElementById('dice-face-emoji').textContent = faces[rolled - 1];
+        document.getElementById('dice-number-text').textContent = `GOT ${rolled}`;
+
+        const movable = getMovableTokenIndices(playerMeta, rolled);
+        if (movable.length === 0) {
+          setLudoHint(`${playerMeta.label} rolled ${rolled} — no valid move.`);
+          setTimeout(() => advanceLudoTurn(false), 750);
+          return;
+        }
+
+        if (playerMeta.isBot) {
+          setLudoHint(`${playerMeta.label} rolled ${rolled}...`);
+          setTimeout(() => {
+            const chosenIdx = chooseBotLudoToken(playerMeta, movable, rolled);
+            executeLudoMove(playerMeta, chosenIdx, rolled);
+          }, 550);
+        } else {
+          ludoState.phase = 'select';
+          setLudoHint(`Rolled ${rolled}! Tap a glowing ${playerMeta.name} token.`);
+          renderLudoBoard();
+        }
+      }, 280);
     }
-    window.addEventListener('resize', resizeConfetti);
 
-    function launchConfetti() {
-      resizeConfetti();
-      const colors = ['#ec4899', '#a855f7', '#38bdf8', '#facc15', '#34d399', '#fb7185'];
-      particles = [];
+    function chooseBotLudoToken(playerMeta, movable, dice) {
+      // Prioritize: 1) Capture opponent, 2) Bring out on 6, 3) Reach finish, 4) Advance furthest
+      const players = getActiveLudoPlayers();
+      for (const idx of movable) {
+        const nextProg = ludoState.tokens[playerMeta.id][idx] === -1 ? 0 : ludoState.tokens[playerMeta.id][idx] + dice;
+        const targetGlobal = getOuterGlobalIndex(playerMeta, nextProg);
+        if (targetGlobal !== null && !LUDO_SAFE_INDICES.has(targetGlobal)) {
+          const hasEnemy = players.some(other => {
+            if (other.id === playerMeta.id) return false;
+            return ludoState.tokens[other.id].some(oProg => getOuterGlobalIndex(other, oProg) === targetGlobal);
+          });
+          if (hasEnemy) return idx;
+        }
+      }
+      const inYard = movable.find(idx => ludoState.tokens[playerMeta.id][idx] === -1);
+      if (inYard !== undefined) return inYard;
+      return movable[0];
+    }
 
-      for (let i = 0; i < 95; i++) {
-        particles.push({
-          x: confettiCanvas.width * 0.5 + (Math.random() - 0.5) * 200,
-          y: confettiCanvas.height * 0.45,
-          vx: (Math.random() - 0.5) * 16,
-          vy: (Math.random() - 0.85) * 18,
-          size: Math.random() * 8 + 5,
-          color: colors[Math.floor(Math.random() * colors.length)],
-          rotation: Math.random() * 360,
-          vRot: (Math.random() - 0.5) * 12,
-          gravity: 0.42,
-          alpha: 1
+    function handleTokenClick(playerId, tokenIdx) {
+      const players = getActiveLudoPlayers();
+      const current = players[ludoState.currentPlayerIdx];
+      if (!current || current.id !== playerId || current.isBot || ludoState.phase !== 'select') return;
+      const movable = getMovableTokenIndices(current, ludoState.diceValue);
+      if (!movable.includes(tokenIdx)) return;
+      executeLudoMove(current, tokenIdx, ludoState.diceValue);
+    }
+
+    function executeLudoMove(playerMeta, tokenIdx, dice) {
+      ludoState.phase = 'animating';
+      const currentProg = ludoState.tokens[playerMeta.id][tokenIdx];
+      const newProg = currentProg === -1 ? 0 : currentProg + dice;
+      ludoState.tokens[playerMeta.id][tokenIdx] = newProg;
+      playSound('move');
+
+      let capturedAny = false;
+      const newGlobal = getOuterGlobalIndex(playerMeta, newProg);
+      if (newGlobal !== null && !LUDO_SAFE_INDICES.has(newGlobal)) {
+        const players = getActiveLudoPlayers();
+        players.forEach(other => {
+          if (other.id === playerMeta.id) return;
+          ludoState.tokens[other.id] = ludoState.tokens[other.id].map(oProg => {
+            if (getOuterGlobalIndex(other, oProg) === newGlobal) {
+              capturedAny = true;
+              return -1;
+            }
+            return oProg;
+          });
         });
       }
 
-      if (animId) cancelAnimationFrame(animId);
-      animateConfetti();
+      if (capturedAny) {
+        playSound('capture');
+        showToast('⚔️', `${playerMeta.label} captured a piece!`);
+      }
+
+      renderLudoBoard();
+      renderLudoPlayersPanel();
+
+      // Check win (all 4 tokens at 56)
+      if (ludoState.tokens[playerMeta.id].every(p => p === 56)) {
+        ludoState.phase = 'gameover';
+        ludoState.winner = playerMeta;
+        playSound('win');
+        launchConfetti();
+        document.getElementById('ludo-turn-label').textContent = `🏆 ${playerMeta.label} Wins Ludo!`;
+        setLudoHint('Tap Restart Ludo to play again!');
+        document.getElementById('btn-roll-dice').disabled = true;
+        return;
+      }
+
+      const bonusRoll = (dice === 6 || capturedAny);
+      setTimeout(() => advanceLudoTurn(bonusRoll), 420);
     }
 
-    function animateConfetti() {
-      ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
-      let active = false;
+    function advanceLudoTurn(bonusRoll) {
+      const players = getActiveLudoPlayers();
+      if (!bonusRoll) {
+        ludoState.currentPlayerIdx = (ludoState.currentPlayerIdx + 1) % players.length;
+      } else {
+        showToast('🎲', 'Bonus roll earned!');
+      }
+      ludoState.phase = 'roll';
+      ludoState.diceValue = null;
+      renderLudoBoard();
+      renderLudoPlayersPanel();
+      scheduleLudoBotIfNeeded();
+    }
 
-      particles.forEach(p => {
-        if (p.alpha <= 0.02) return;
-        active = true;
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += p.gravity;
-        p.vx *= 0.98;
-        p.rotation += p.vRot;
-        p.alpha -= 0.012;
+    function scheduleLudoBotIfNeeded() {
+      const players = getActiveLudoPlayers();
+      const current = players[ludoState.currentPlayerIdx];
+      if (!current || ludoState.phase !== 'roll') return;
 
-        ctx.save();
-        ctx.globalAlpha = Math.max(0, p.alpha);
-        ctx.translate(p.x, p.y);
-        ctx.rotate((p.rotation * Math.PI) / 180);
-        ctx.fillStyle = p.color;
-        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
-        ctx.restore();
+      const btnRoll = document.getElementById('btn-roll-dice');
+      if (current.isBot) {
+        btnRoll.disabled = true;
+        setLudoHint(`${current.label} is thinking...`);
+        setTimeout(() => {
+          if (arcadeState.activeGame === 'ludo' && ludoState.phase === 'roll') {
+            performDiceRoll(current);
+          }
+        }, 650);
+      } else {
+        btnRoll.disabled = false;
+        setLudoHint(`${current.label}: tap ROLL to roll dice.`);
+      }
+    }
+
+    function getLudoCellBaseStyle(r, c) {
+      // 4 Corner Yards (6x6 each)
+      if (r < 6 && c < 6) return 'background-color: rgba(239, 68, 68, 0.24);';
+      if (r < 6 && c > 8) return 'background-color: rgba(16, 185, 129, 0.24);';
+      if (r > 8 && c > 8) return 'background-color: rgba(245, 158, 11, 0.24);';
+      if (r > 8 && c < 6) return 'background-color: rgba(59, 130, 246, 0.24);';
+
+      // Center 3x3 Home Goal
+      if (r >= 6 && r <= 8 && c >= 6 && c <= 8) {
+        return 'background: linear-gradient(135deg, rgba(239,68,68,0.45), rgba(16,185,129,0.45), rgba(245,158,11,0.45), rgba(59,130,246,0.45));';
+      }
+
+      // Colored Home Stretches
+      if (r === 7 && c >= 1 && c <= 5) return 'background-color: rgba(239, 68, 68, 0.72);';
+      if (c === 7 && r >= 1 && r <= 5) return 'background-color: rgba(16, 185, 129, 0.72);';
+      if (r === 7 && c >= 9 && c <= 13) return 'background-color: rgba(245, 158, 11, 0.72);';
+      if (c === 7 && r >= 9 && r <= 13) return 'background-color: rgba(59, 130, 246, 0.72);';
+
+      // Start squares
+      if (r === 6 && c === 1) return 'background-color: rgba(239, 68, 68, 0.55);';
+      if (r === 1 && c === 8) return 'background-color: rgba(16, 185, 129, 0.55);';
+      if (r === 8 && c === 13) return 'background-color: rgba(245, 158, 11, 0.55);';
+      if (r === 13 && c === 6) return 'background-color: rgba(59, 130, 246, 0.55);';
+
+      return '';
+    }
+
+    function renderLudoBoard() {
+      const grid = document.getElementById('ludo-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      const players = getActiveLudoPlayers();
+      const activePlayer = players[ludoState.currentPlayerIdx];
+      const movableIndices = (ludoState.phase === 'select' && activePlayer && !activePlayer.isBot)
+        ? getMovableTokenIndices(activePlayer, ludoState.diceValue)
+        : [];
+
+      // Map tokens per cell key "r,c"
+      const cellTokensMap = {};
+      players.forEach(p => {
+        const list = ludoState.tokens[p.id] || [];
+        list.forEach((prog, tIdx) => {
+          const [tr, tc] = getTokenCoords(p, tIdx, prog);
+          const key = `${tr},${tc}`;
+          if (!cellTokensMap[key]) cellTokensMap[key] = [];
+          const isMovable = activePlayer && activePlayer.id === p.id && movableIndices.includes(tIdx);
+          cellTokensMap[key].push({ player: p, tIdx, isMovable });
+        });
       });
 
-      if (active) animId = requestAnimationFrame(animateConfetti);
-      else ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      const starCoords = new Set(['6,1', '2,6', '1,8', '6,12', '8,13', '12,8', '13,6', '8,2']);
+
+      for (let r = 0; r < 15; r++) {
+        for (let c = 0; c < 15; c++) {
+          const cell = document.createElement('div');
+          cell.className = 'ludo-cell';
+          const baseStyle = getLudoCellBaseStyle(r, c);
+          if (baseStyle) cell.setAttribute('style', baseStyle);
+
+          const key = `${r},${c}`;
+          if (starCoords.has(key) && !cellTokensMap[key]) {
+            cell.innerHTML = `<span class="text-[10px] sm:text-xs opacity-75">⭐</span>`;
+          }
+
+          if (cellTokensMap[key] && cellTokensMap[key].length > 0) {
+            const stack = cellTokensMap[key];
+            stack.forEach((item, idx) => {
+              const tok = document.createElement('button');
+              tok.className = `ludo-token ${item.isMovable ? 'movable' : ''}`;
+              tok.style.backgroundColor = item.player.hex;
+              if (stack.length > 1) {
+                const offset = (idx - (stack.length - 1) / 2) * 5;
+                tok.style.transform = `translate(${offset}px, ${-offset}px) scale(0.84)`;
+              }
+              tok.textContent = item.tIdx + 1;
+              if (item.isMovable) {
+                tok.onclick = (e) => {
+                  e.stopPropagation();
+                  handleTokenClick(item.player.id, item.tIdx);
+                };
+              }
+              cell.appendChild(tok);
+            });
+          }
+
+          grid.appendChild(cell);
+        }
+      }
     }
 
+    function renderLudoPlayersPanel() {
+      const panel = document.getElementById('ludo-players-panel');
+      if (!panel) return;
+      panel.innerHTML = '';
+
+      const players = getActiveLudoPlayers();
+      const active = players[ludoState.currentPlayerIdx];
+
+      if (active && !ludoState.winner) {
+        document.getElementById('ludo-turn-label').textContent = `${active.label}'s Turn`;
+        document.getElementById('ludo-turn-dot').style.backgroundColor = active.hex;
+      }
+
+      players.forEach((p, idx) => {
+        const toks = ludoState.tokens[p.id] || [];
+        const finishedCount = toks.filter(v => v === 56).length;
+        const activeCount = toks.filter(v => v >= 0 && v < 56).length;
+        const isCurrent = idx === ludoState.currentPlayerIdx && !ludoState.winner;
+
+        const card = document.createElement('div');
+        card.className = `flex items-center justify-between p-3 rounded-2xl border transition-all ${
+          isCurrent ? `${p.softClass} border-2 shadow-sm scale-[1.01]` : 'bg-slate-500/5 border-slate-500/15 opacity-80'
+        }`;
+        card.innerHTML = `
+          <div class="flex items-center gap-2.5">
+            <span class="w-4 h-4 rounded-full shrink-0" style="background-color:${p.hex}"></span>
+            <div>
+              <div class="text-xs sm:text-sm font-extrabold flex items-center gap-1.5">
+                <span>${escapeHtml(p.label)}</span>
+                ${isCurrent ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-white/20">TURN</span>' : ''}
+              </div>
+              <div class="text-[10px] opacity-70">${activeCount} on track • ${finishedCount}/4 home</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1">
+            ${toks.map(prog => `<span class="w-2.5 h-2.5 rounded-full ${prog === 56 ? 'bg-emerald-400' : prog >= 0 ? 'bg-white/80' : 'bg-slate-500/30'}"></span>`).join('')}
+          </div>
+        `;
+        panel.appendChild(card);
+      });
+    }
+
+    // =========================================================
+    // INITIALIZE ON WINDOW LOAD
+    // =========================================================
     window.onload = function () {
       applyTheme();
-      document.getElementById('sound-icon').textContent = state.soundEnabled ? '🔊' : '🔇';
-      if (state.soloName) {
-        document.getElementById('input-player-solo').value = state.soloName;
+      document.getElementById('sound-icon').textContent = arcadeState.soundEnabled ? '🔊' : '🔇';
+
+      if (xoState.soloName) {
+        document.getElementById('input-player-solo').value = xoState.soloName;
       }
-      if (state.roster.length >= 2) {
-        state.playerX = state.roster[0].name;
-        state.playerO = state.roster[1].name;
-        document.getElementById('input-player-x').value = state.playerX;
-        document.getElementById('input-player-o').value = state.playerO;
+      if (xoState.roster.length >= 2) {
+        xoState.playerX = xoState.roster[0].name;
+        xoState.playerO = xoState.roster[1].name;
+        document.getElementById('input-player-x').value = xoState.playerX;
+        document.getElementById('input-player-o').value = xoState.playerO;
       }
-      renderBoard();
-      updateHeaderAndBadges();
-      renderLeaderboard();
+
+      renderXoBoard();
+      updateXoBadges();
+      renderXoLocalLeaderboard();
       fetchGlobalLeaderboard();
+      resetLudoGame();
+      switchActiveGame(arcadeState.activeGame);
     };
   </script>
 </body>
