@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>XO Party — Mac & Friends Edition</title>
+  <title>XO Party — Global & AI Edition</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -41,7 +41,6 @@
     }
   </script>
   <style>
-    /* Custom Theme Variables & Glassmorphism */
     :root {
       --bg-gradient: linear-gradient(135deg, #fdf2f8 0%, #f5f3ff 50%, #ecfeff 100%);
       --card-bg: rgba(255, 255, 255, 0.82);
@@ -139,7 +138,6 @@
       }
     }
 
-    /* Confetti Canvas */
     #confetti-canvas {
       position: fixed;
       top: 0;
@@ -150,7 +148,6 @@
       z-index: 50;
     }
 
-    /* Custom Scrollbar for Leaderboard */
     ::-webkit-scrollbar {
       width: 6px;
     }
@@ -165,10 +162,8 @@
 </head>
 <body class="flex flex-col items-center justify-between p-4 sm:p-6 md:p-8">
 
-  <!-- Confetti Overlay -->
   <canvas id="confetti-canvas"></canvas>
 
-  <!-- Toast Notification (Replaces alert) -->
   <div id="toast-box" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-4">
     <div class="glass-panel px-5 py-2.5 rounded-full shadow-xl flex items-center gap-2 text-sm font-semibold">
       <span id="toast-icon">✨</span>
@@ -176,7 +171,6 @@
     </div>
   </div>
 
-  <!-- Top Navigation & Controls -->
   <header class="w-full max-w-5xl flex flex-wrap items-center justify-between gap-4 mb-6">
     <div class="flex items-center gap-3">
       <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-pink-500 via-purple-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-pink-500/25">
@@ -186,42 +180,36 @@
         <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight bg-gradient-to-r from-pink-500 via-purple-400 to-cyan-400 bg-clip-text text-transparent">
           XO Party
         </h1>
-        <p class="text-xs font-medium opacity-70">Mac & Friends Edition</p>
+        <p class="text-xs font-medium opacity-70">Global & Friends Edition</p>
       </div>
     </div>
 
-    <!-- Mode Switcher Pill -->
     <div class="glass-panel p-1.5 rounded-2xl flex items-center gap-1 shadow-sm order-3 sm:order-2 w-full sm:w-auto justify-center">
-      <button id="btn-mode-pvp" onclick="setGameMode('pvp')" class="flex-1 sm:flex-initial px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-gradient-to-r from-pink-500 to-purple-600 text-white shadow-md">
-        👯 Pass & Play
+      <button id="btn-mode-ai" onclick="setGameMode('ai')" class="flex-1 sm:flex-initial px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-gradient-to-r from-pink-500 to-purple-600 text-white shadow-md">
+        🤖 vs Smart Bot
       </button>
-      <button id="btn-mode-ai" onclick="setGameMode('ai')" class="flex-1 sm:flex-initial px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all opacity-75 hover:opacity-100">
-        🤖 vs Smart AI
+      <button id="btn-mode-pvp" onclick="setGameMode('pvp')" class="flex-1 sm:flex-initial px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all opacity-75 hover:opacity-100">
+        👯 Pass & Play
       </button>
     </div>
 
-    <!-- Utility Buttons (Theme, Sound, How to Play) -->
     <div class="flex items-center gap-2 order-2 sm:order-3">
-      <button id="btn-theme" onclick="toggleTheme()" title="Switch Neon / Pastel Theme" class="glass-panel p-2.5 rounded-xl hover:scale-105 active:scale-95 transition-transform shadow-sm flex items-center gap-1.5 text-xs font-bold">
+      <button id="btn-theme" onclick="toggleTheme()" title="Switch Theme" class="glass-panel p-2.5 rounded-xl hover:scale-105 active:scale-95 transition-transform shadow-sm flex items-center gap-1.5 text-xs font-bold">
         <span id="theme-icon" class="text-base">🌙</span>
         <span id="theme-label" class="hidden md:inline">Neon</span>
       </button>
-      <button id="btn-sound" onclick="toggleSound()" title="Toggle Sound Effects" class="glass-panel p-2.5 rounded-xl hover:scale-105 active:scale-95 transition-transform shadow-sm flex items-center gap-1.5 text-xs font-bold">
+      <button id="btn-sound" onclick="toggleSound()" title="Toggle Sound" class="glass-panel p-2.5 rounded-xl hover:scale-105 active:scale-95 transition-transform shadow-sm flex items-center gap-1.5 text-xs font-bold">
         <span id="sound-icon" class="text-base">🔊</span>
       </button>
     </div>
   </header>
 
-  <!-- Main Content Grid -->
   <main class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-6 items-start my-auto">
 
-    <!-- Left Column: Active Match & Player Setup -->
     <section class="lg:col-span-7 flex flex-col items-center gap-5">
 
-      <!-- Player Setup / Difficulty Bar -->
       <div class="w-full glass-panel rounded-3xl p-4 shadow-lg">
-        <!-- PvP Custom Names -->
-        <div id="pvp-controls" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div id="pvp-controls" class="hidden grid-cols-1 sm:grid-cols-2 gap-3">
           <div class="flex items-center gap-2.5 bg-pink-500/10 border border-pink-500/25 rounded-2xl px-3.5 py-2">
             <span class="font-black text-pink-500 text-lg">X</span>
             <input id="input-player-x" type="text" maxlength="16" value="Maya" placeholder="Player X Name"
@@ -236,66 +224,66 @@
           </div>
         </div>
 
-        <!-- AI Difficulty Controls -->
-        <div id="ai-controls" class="hidden flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-2.5 bg-pink-500/10 border border-pink-500/25 rounded-2xl px-3.5 py-2 flex-1 min-w-[150px]">
+        <div id="ai-controls" class="flex flex-col gap-3">
+          <div class="flex items-center gap-2.5 bg-pink-500/10 border border-pink-500/25 rounded-2xl px-3.5 py-2">
             <span class="font-black text-pink-500 text-lg">X</span>
-            <input id="input-player-solo" type="text" maxlength="16" value="You" placeholder="Your Name"
+            <input id="input-player-solo" type="text" maxlength="16" placeholder="Enter your name for Global Rank..."
               onchange="updatePlayerNames()"
               class="w-full bg-transparent text-sm font-bold focus:outline-none" />
           </div>
-          <div class="flex items-center gap-1.5 bg-slate-500/10 p-1 rounded-2xl">
-            <button id="btn-ai-easy" onclick="setAiDifficulty('easy')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all opacity-70 hover:opacity-100">
-              😊 Easy
+          
+          <div class="grid grid-cols-4 gap-1.5 bg-slate-500/10 p-1.5 rounded-2xl">
+            <button id="btn-ai-easy" onclick="setAiDifficulty('easy')" class="py-2 px-2 rounded-xl text-xs font-bold transition-all opacity-70 hover:opacity-100 flex flex-col items-center">
+              <span>😊 Easy</span>
+              <span class="text-[10px] opacity-75">+10 pts</span>
             </button>
-            <button id="btn-ai-hard" onclick="setAiDifficulty('hard')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all bg-purple-600 text-white shadow">
-              🧠 Hard
+            <button id="btn-ai-medium" onclick="setAiDifficulty('medium')" class="py-2 px-2 rounded-xl text-xs font-bold transition-all bg-blue-500 text-white shadow flex flex-col items-center">
+              <span>🤔 Medium</span>
+              <span class="text-[10px] opacity-90">+25 pts</span>
+            </button>
+            <button id="btn-ai-hard" onclick="setAiDifficulty('hard')" class="py-2 px-2 rounded-xl text-xs font-bold transition-all opacity-70 hover:opacity-100 flex flex-col items-center">
+              <span>🔥 Hard</span>
+              <span class="text-[10px] opacity-75">+50 pts</span>
+            </button>
+            <button id="btn-ai-impossible" onclick="setAiDifficulty('impossible')" class="py-2 px-2 rounded-xl text-xs font-bold transition-all opacity-70 hover:opacity-100 flex flex-col items-center">
+              <span>💀 Boss</span>
+              <span class="text-[10px] opacity-75">+100 pts</span>
             </button>
           </div>
         </div>
       </div>
 
-      <!-- Status Banner & Current Turn Indicator -->
       <div class="w-full flex items-center justify-between gap-3 px-2">
-        <!-- Player X Pill -->
         <div id="badge-x" class="flex-1 glass-panel rounded-2xl p-3 flex items-center justify-between border-2 border-pink-500 shadow-md shadow-pink-500/15 transition-all">
           <div class="flex items-center gap-2.5 truncate">
             <span class="w-7 h-7 rounded-lg bg-pink-500/20 text-pink-500 font-black flex items-center justify-center text-sm">X</span>
-            <span id="label-name-x" class="font-bold text-sm truncate">Maya</span>
+            <span id="label-name-x" class="font-bold text-sm truncate">Player</span>
           </div>
           <span id="session-score-x" class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-pink-500/15 text-pink-500">0</span>
         </div>
 
-        <!-- Turn / Winner Status -->
-        <div class="px-2 text-center min-w-[110px]">
+        <div class="px-2 text-center min-w-[115px]">
           <div id="turn-status" class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-pink-500 animate-pulse-glow">
-            Maya's Turn
+            Your Turn
           </div>
         </div>
 
-        <!-- Player O Pill -->
         <div id="badge-o" class="flex-1 glass-panel rounded-2xl p-3 flex items-center justify-between border-2 border-transparent opacity-70 transition-all">
           <div class="flex items-center gap-2.5 truncate">
             <span class="w-7 h-7 rounded-lg bg-cyan-500/20 text-cyan-400 font-black flex items-center justify-center text-sm">O</span>
-            <span id="label-name-o" class="font-bold text-sm truncate">Chloe</span>
+            <span id="label-name-o" class="font-bold text-sm truncate">Bot</span>
           </div>
           <span id="session-score-o" class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-400">0</span>
         </div>
       </div>
 
-      <!-- 3x3 Interactive Game Board -->
       <div class="relative w-full max-w-[360px] sm:max-w-[400px] aspect-square glass-panel rounded-3xl p-4 sm:p-5 shadow-2xl">
-        <div id="game-grid" class="w-full h-full grid grid-cols-3 grid-rows-3 gap-3 sm:gap-3.5">
-          <!-- 9 Cells generated by JS -->
-        </div>
-
-        <!-- SVG Overlay for Winning Line -->
+        <div id="game-grid" class="w-full h-full grid grid-cols-3 grid-rows-3 gap-3 sm:gap-3.5"></div>
         <svg id="win-svg" class="absolute inset-0 w-full h-full pointer-events-none hidden" viewBox="0 0 300 300">
           <line id="win-line" x1="0" y1="0" x2="0" y2="0" stroke="#ec4899" stroke-width="10" stroke-linecap="round" />
         </svg>
       </div>
 
-      <!-- Bottom Action Bar -->
       <div class="w-full max-w-[400px] flex items-center gap-3">
         <button onclick="resetRound()" class="flex-1 py-3.5 px-5 rounded-2xl font-extrabold text-sm bg-gradient-to-r from-pink-500 via-purple-500 to-cyan-500 text-white shadow-lg shadow-purple-500/25 hover:opacity-95 hover:scale-[1.01] active:scale-[0.98] transition-all flex items-center justify-center gap-2">
           <span>🔄</span>
@@ -308,92 +296,116 @@
       </div>
     </section>
 
-    <!-- Right Column: Group Tournament & Leaderboard -->
-    <aside class="lg:col-span-5 w-full glass-panel rounded-3xl p-5 sm:p-6 shadow-xl flex flex-col gap-5">
-      <div class="flex items-center justify-between">
-        <div>
-          <h2 class="text-lg font-extrabold flex items-center gap-2">
-            <span>🏆</span>
-            <span>Girls' Night Leaderboard</span>
-          </h2>
-          <p class="text-xs opacity-70">Add friends to rotate turns & track wins</p>
-        </div>
-        <button onclick="clearLeaderboard()" class="text-xs font-semibold opacity-60 hover:opacity-100 hover:text-pink-500 transition-colors px-2 py-1 rounded-lg">
-          Reset Stats
+    <aside class="lg:col-span-5 w-full glass-panel rounded-3xl p-5 sm:p-6 shadow-xl flex flex-col gap-4">
+      
+      <div class="flex items-center gap-1.5 bg-slate-500/10 p-1 rounded-2xl">
+        <button id="tab-global" onclick="switchLeaderboardTab('global')" class="flex-1 py-2 px-3 rounded-xl text-xs font-extrabold transition-all bg-gradient-to-r from-amber-500 to-pink-500 text-white shadow">
+          🌍 Global Top 10
+        </button>
+        <button id="tab-local" onclick="switchLeaderboardTab('local')" class="flex-1 py-2 px-3 rounded-xl text-xs font-extrabold transition-all opacity-70 hover:opacity-100">
+          👯 Friends Party
         </button>
       </div>
 
-      <!-- Add Friend to Tournament Roster -->
-      <form onsubmit="addFriendToRoster(event)" class="flex items-center gap-2">
-        <input id="input-new-friend" type="text" maxlength="16" placeholder="Add friend's name (e.g. Sara)..."
-          class="flex-1 bg-slate-500/10 border border-slate-500/20 rounded-xl px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:border-pink-500 transition-colors" />
-        <button type="submit" class="px-4 py-2.5 rounded-xl bg-pink-500 hover:bg-pink-600 text-white font-bold text-sm shadow-md shadow-pink-500/20 active:scale-95 transition-all">
-          + Add
-        </button>
-      </form>
-
-      <!-- Quick Winner Stays Toggle -->
-      <div class="flex items-center justify-between bg-purple-500/10 border border-purple-500/20 rounded-2xl px-3.5 py-2.5">
-        <div>
-          <div class="text-xs font-bold">👑 Winner Stays On</div>
-          <div class="text-[11px] opacity-70">Auto-rotate next friend in after a match</div>
+      <div id="view-global-lb" class="flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-extrabold flex items-center gap-1.5">
+              <span>🏆</span>
+              <span>World Ranking</span>
+            </h2>
+            <p class="text-[11px] opacity-70">Beat the Bot to earn Global Points!</p>
+          </div>
+          <button onclick="fetchGlobalLeaderboard()" class="text-xs font-bold bg-slate-500/15 hover:bg-slate-500/25 px-2.5 py-1.5 rounded-xl transition-colors">
+            🔄 Refresh
+          </button>
         </div>
-        <label class="relative inline-flex items-center cursor-pointer">
-          <input id="toggle-winner-stays" type="checkbox" checked class="sr-only peer">
-          <div class="w-10 h-5 bg-slate-500/30 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-pink-500"></div>
-        </label>
+
+        <div id="global-leaderboard-list" class="flex flex-col gap-2 max-h-[340px] overflow-y-auto pr-1">
+          <div class="text-center py-8 text-xs opacity-60">Loading global scores...</div>
+        </div>
       </div>
 
-      <!-- Leaderboard Table -->
-      <div class="flex flex-col gap-2 max-h-[320px] overflow-y-auto pr-1" id="leaderboard-list">
-        <!-- Populated via JS -->
+      <div id="view-local-lb" class="hidden flex-col gap-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-extrabold flex items-center gap-1.5">
+              <span>🎉</span>
+              <span>Local Party Roster</span>
+            </h2>
+            <p class="text-[11px] opacity-70">For Pass & Play on this device</p>
+          </div>
+          <button onclick="clearLeaderboard()" class="text-xs font-semibold opacity-60 hover:opacity-100 hover:text-pink-500 transition-colors px-2 py-1 rounded-lg">
+            Reset
+          </button>
+        </div>
+
+        <form onsubmit="addFriendToRoster(event)" class="flex items-center gap-2">
+          <input id="input-new-friend" type="text" maxlength="16" placeholder="Add friend's name..."
+            class="flex-1 bg-slate-500/10 border border-slate-500/20 rounded-xl px-3.5 py-2 text-sm font-medium focus:outline-none focus:border-pink-500 transition-colors" />
+          <button type="submit" class="px-4 py-2 rounded-xl bg-pink-500 hover:bg-pink-600 text-white font-bold text-sm shadow-md active:scale-95 transition-all">
+            + Add
+          </button>
+        </form>
+
+        <div class="flex items-center justify-between bg-purple-500/10 border border-purple-500/20 rounded-2xl px-3.5 py-2">
+          <div>
+            <div class="text-xs font-bold">👑 Winner Stays On</div>
+            <div class="text-[10px] opacity-70">Auto-rotate next friend in</div>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input id="toggle-winner-stays" type="checkbox" checked class="sr-only peer">
+            <div class="w-9 h-5 bg-slate-500/30 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-pink-500"></div>
+          </label>
+        </div>
+
+        <div class="flex flex-col gap-2 max-h-[240px] overflow-y-auto pr-1" id="leaderboard-list"></div>
       </div>
 
-      <!-- Quick Tip Footer -->
-      <div class="text-[11px] opacity-65 text-center border-t border-slate-500/15 pt-3">
-        💡 Tip: Click any friend in the list to put them into the active match!
-      </div>
     </aside>
-
   </main>
 
-  <!-- Subtle Footer -->
   <footer class="mt-6 text-center text-xs opacity-60">
-    Built for smooth Trackpad & Mouse play on macOS • Zero lag, local multiplayer
+    XO Party • Global Leaderboard & 4-Level Smart AI
   </footer>
 
   <script>
-    // ==========================================
-    // 1. STATE MANAGEMENT
-    // ==========================================
+    const FIREBASE_DB_URL = "https://xo-party-aa55c-default-rtdb.firebaseio.com";
+
     const WIN_PATTERNS = [
-      [0, 1, 2], [3, 4, 5], [6, 7, 8], // Rows
-      [0, 3, 6], [1, 4, 7], [2, 5, 8], // Cols
-      [0, 4, 8], [2, 4, 6]             // Diagonals
+      [0, 1, 2], [3, 4, 5], [6, 7, 8],
+      [0, 3, 6], [1, 4, 7], [2, 5, 8],
+      [0, 4, 8], [2, 4, 6]
     ];
 
-    // Coordinates for SVG win line (viewBox 300x300)
     const LINE_COORDS = [
-      { x1: 25, y1: 50, x2: 275, y2: 50 },   // Row 0
-      { x1: 25, y1: 150, x2: 275, y2: 150 }, // Row 1
-      { x1: 25, y1: 250, x2: 275, y2: 250 }, // Row 2
-      { x1: 50, y1: 25, x2: 50, y2: 275 },   // Col 0
-      { x1: 150, y1: 25, x2: 150, y2: 275 }, // Col 1
-      { x1: 250, y1: 25, x2: 250, y2: 275 }, // Col 2
-      { x1: 30, y1: 30, x2: 270, y2: 270 },   // Diag 0
-      { x1: 270, y1: 30, x2: 30, y2: 270 }    // Diag 1
+      { x1: 25, y1: 50, x2: 275, y2: 50 },
+      { x1: 25, y1: 150, x2: 275, y2: 150 },
+      { x1: 25, y1: 250, x2: 275, y2: 250 },
+      { x1: 50, y1: 25, x2: 50, y2: 275 },
+      { x1: 150, y1: 25, x2: 150, y2: 275 },
+      { x1: 250, y1: 25, x2: 250, y2: 275 },
+      { x1: 30, y1: 30, x2: 270, y2: 270 },
+      { x1: 270, y1: 30, x2: 30, y2: 270 }
     ];
+
+    const AI_CONFIG = {
+      easy:       { label: 'Easy',   points: 10,  color: 'bg-emerald-500' },
+      medium:     { label: 'Medium', points: 25,  color: 'bg-blue-500' },
+      hard:       { label: 'Hard',   points: 50,  color: 'bg-orange-500' },
+      impossible: { label: 'Boss',   points: 100, color: 'bg-purple-600' }
+    };
 
     let state = {
       board: Array(9).fill(null),
       currentTurn: 'X',
       startingPlayer: 'X',
       gameOver: false,
-      mode: 'pvp', // 'pvp' | 'ai'
-      aiDifficulty: 'hard', // 'easy' | 'hard'
+      mode: 'ai',
+      aiDifficulty: 'medium',
       playerX: 'Maya',
       playerO: 'Chloe',
-      soloName: 'You',
+      soloName: '',
       sessionWins: { X: 0, O: 0 },
       soundEnabled: true,
       darkMode: true,
@@ -405,34 +417,139 @@
       rotationQueueIndex: 2
     };
 
-    // Load saved leaderboard & preferences if available
     try {
-      const saved = localStorage.getItem('xo_party_state_v1');
+      const saved = localStorage.getItem('xo_party_state_v2');
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (parsed.roster && Array.isArray(parsed.roster) && parsed.roster.length > 0) {
-          state.roster = parsed.roster;
-        }
+        if (parsed.roster && Array.isArray(parsed.roster)) state.roster = parsed.roster;
         if (typeof parsed.darkMode === 'boolean') state.darkMode = parsed.darkMode;
         if (typeof parsed.soundEnabled === 'boolean') state.soundEnabled = parsed.soundEnabled;
+        if (parsed.soloName) state.soloName = parsed.soloName;
       }
-    } catch (e) {
-      console.warn('Storage unavailable, using session memory.');
-    }
+    } catch (e) {}
 
     function saveState() {
       try {
-        localStorage.setItem('xo_party_state_v1', JSON.stringify({
+        localStorage.setItem('xo_party_state_v2', JSON.stringify({
           roster: state.roster,
           darkMode: state.darkMode,
-          soundEnabled: state.soundEnabled
+          soundEnabled: state.soundEnabled,
+          soloName: state.soloName
         }));
       } catch (e) {}
     }
 
-    // ==========================================
-    // 2. SOUND ENGINE (Tone.js)
-    // ==========================================
+    function getCleanFirebaseUrl() {
+      if (!FIREBASE_DB_URL) return null;
+      return FIREBASE_DB_URL.replace(/\/+$/, "");
+    }
+
+    async function submitGlobalWin(playerName, pointsEarned) {
+      const baseUrl = getCleanFirebaseUrl();
+      if (!baseUrl) return;
+
+      const cleanName = playerName.trim() || 'Anonymous';
+      const playerKey = encodeURIComponent(cleanName.toLowerCase().replace(/[.#$\[\]\/]/g, '_'));
+      const playerUrl = `${baseUrl}/leaderboard/${playerKey}.json`;
+
+      try {
+        const res = await fetch(playerUrl);
+        const existingData = await res.json();
+
+        const currentPoints = existingData && typeof existingData.points === 'number' ? existingData.points : 0;
+        const currentWins = existingData && typeof existingData.wins === 'number' ? existingData.wins : 0;
+
+        const updatedRecord = {
+          name: cleanName,
+          points: currentPoints + pointsEarned,
+          wins: currentWins + 1,
+          updatedAt: Date.now()
+        };
+
+        await fetch(playerUrl, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(updatedRecord)
+        });
+
+        showToast('🌍', `+${pointsEarned} Global Pts added for ${cleanName}!`);
+        fetchGlobalLeaderboard();
+      } catch (err) {
+        console.error('Global leaderboard error:', err);
+        showToast('❌', 'Could not sync global score');
+      }
+    }
+
+    async function fetchGlobalLeaderboard() {
+      const listEl = document.getElementById('global-leaderboard-list');
+      const baseUrl = getCleanFirebaseUrl();
+      if (!baseUrl) return;
+
+      try {
+        const res = await fetch(`${baseUrl}/leaderboard.json`);
+        const data = await res.json();
+
+        if (!data) {
+          listEl.innerHTML = `<div class="text-center py-8 text-xs opacity-60">No champions yet. Beat the Bot to be #1! 🏆</div>`;
+          return;
+        }
+
+        const players = Object.values(data)
+          .filter(p => p && p.name && typeof p.points === 'number')
+          .sort((a, b) => b.points - a.points)
+          .slice(0, 10);
+
+        listEl.innerHTML = '';
+        players.forEach((p, index) => {
+          const rankIcon = index === 0 ? '👑' : index === 1 ? '🥈' : index === 2 ? '🥉' : `#${index + 1}`;
+          const isMe = state.soloName && p.name.toLowerCase() === state.soloName.trim().toLowerCase();
+
+          const row = document.createElement('div');
+          row.className = `flex items-center justify-between p-3 rounded-2xl border transition-all ${
+            isMe ? 'bg-pink-500/15 border-pink-500/50 shadow-sm' : 'bg-slate-500/5 border-slate-500/15'
+          }`;
+
+          row.innerHTML = `
+            <div class="flex items-center gap-2.5 truncate">
+              <span class="w-6 text-center font-black text-sm">${rankIcon}</span>
+              <div class="truncate">
+                <div class="font-bold text-sm truncate">${escapeHtml(p.name)} ${isMe ? '<span class="text-[10px] text-pink-400">(You)</span>' : ''}</div>
+                <div class="text-[10px] opacity-65">${p.wins || 1} Bot Wins</div>
+              </div>
+            </div>
+            <div class="px-2.5 py-1 rounded-xl bg-amber-500/15 text-amber-400 font-black text-xs shrink-0">
+              ${p.points} pts
+            </div>
+          `;
+          listEl.appendChild(row);
+        });
+      } catch (err) {
+        listEl.innerHTML = `<div class="text-center py-6 text-xs text-rose-400">Failed to load global scores.</div>`;
+      }
+    }
+
+    function switchLeaderboardTab(tab) {
+      const tabGlobal = document.getElementById('tab-global');
+      const tabLocal = document.getElementById('tab-local');
+      const viewGlobal = document.getElementById('view-global-lb');
+      const viewLocal = document.getElementById('view-local-lb');
+
+      if (tab === 'global') {
+        tabGlobal.className = 'flex-1 py-2 px-3 rounded-xl text-xs font-extrabold transition-all bg-gradient-to-r from-amber-500 to-pink-500 text-white shadow';
+        tabLocal.className = 'flex-1 py-2 px-3 rounded-xl text-xs font-extrabold transition-all opacity-70 hover:opacity-100';
+        viewGlobal.classList.remove('hidden');
+        viewLocal.classList.add('hidden');
+        viewLocal.classList.remove('flex');
+        fetchGlobalLeaderboard();
+      } else {
+        tabLocal.className = 'flex-1 py-2 px-3 rounded-xl text-xs font-extrabold transition-all bg-gradient-to-r from-pink-500 to-purple-600 text-white shadow';
+        tabGlobal.className = 'flex-1 py-2 px-3 rounded-xl text-xs font-extrabold transition-all opacity-70 hover:opacity-100';
+        viewLocal.classList.remove('hidden');
+        viewLocal.classList.add('flex');
+        viewGlobal.classList.add('hidden');
+      }
+    }
+
     let synth = null;
     async function initAudio() {
       if (!synth && window.Tone) {
@@ -450,24 +567,16 @@
       initAudio().then(() => {
         if (!synth) return;
         const now = Tone.now();
-        if (type === 'X') {
-          synth.triggerAttackRelease('E5', '16n', now);
-        } else if (type === 'O') {
-          synth.triggerAttackRelease('B4', '16n', now);
-        } else if (type === 'win') {
+        if (type === 'X') synth.triggerAttackRelease('E5', '16n', now);
+        else if (type === 'O') synth.triggerAttackRelease('B4', '16n', now);
+        else if (type === 'win') {
           synth.triggerAttackRelease(['C5', 'E5', 'G5', 'B5'], '8n', now);
           setTimeout(() => synth.triggerAttackRelease(['E5', 'G5', 'B5', 'D6'], '4n'), 160);
-        } else if (type === 'tie') {
-          synth.triggerAttackRelease(['F4', 'D4'], '8n', now);
-        } else if (type === 'click') {
-          synth.triggerAttackRelease('G5', '32n', now);
-        }
+        } else if (type === 'tie') synth.triggerAttackRelease(['F4', 'D4'], '8n', now);
+        else if (type === 'click') synth.triggerAttackRelease('G5', '32n', now);
       }).catch(() => {});
     }
 
-    // ==========================================
-    // 3. UI & BOARD RENDERING
-    // ==========================================
     function renderBoard() {
       const grid = document.getElementById('game-grid');
       grid.innerHTML = '';
@@ -475,7 +584,6 @@
       state.board.forEach((cell, idx) => {
         const btn = document.createElement('button');
         btn.className = `board-cell rounded-2xl flex items-center justify-center relative focus:outline-none ${cell ? 'occupied' : ''} ${state.gameOver ? 'game-over' : ''}`;
-        btn.setAttribute('aria-label', `Cell ${idx + 1}`);
         btn.onclick = () => handleCellClick(idx);
 
         if (cell === 'X') {
@@ -483,23 +591,21 @@
             <svg class="w-14 h-14 sm:w-16 sm:h-16 animate-pop-in" viewBox="0 0 100 100">
               <line x1="22" y1="22" x2="78" y2="78" class="x-stroke" stroke-width="12" stroke-linecap="round" />
               <line x1="78" y1="22" x2="22" y2="78" class="x-stroke" stroke-width="12" stroke-linecap="round" />
-            </svg>
-          `;
+            </svg>`;
         } else if (cell === 'O') {
           btn.innerHTML = `
             <svg class="w-14 h-14 sm:w-16 sm:h-16 animate-pop-in" viewBox="0 0 100 100">
               <circle cx="50" cy="50" r="30" fill="none" class="o-stroke" stroke-width="12" stroke-linecap="round" />
-            </svg>
-          `;
+            </svg>`;
         }
-
         grid.appendChild(btn);
       });
     }
 
     function updateHeaderAndBadges() {
-      const nameX = state.mode === 'ai' ? state.soloName : state.playerX;
-      const nameO = state.mode === 'ai' ? `AI (${state.aiDifficulty === 'hard' ? 'Pro' : 'Chill'})` : state.playerO;
+      const soloDisplay = state.soloName.trim() || 'You';
+      const nameX = state.mode === 'ai' ? soloDisplay : state.playerX;
+      const nameO = state.mode === 'ai' ? `Bot (${AI_CONFIG[state.aiDifficulty].label})` : state.playerO;
 
       document.getElementById('label-name-x').textContent = nameX;
       document.getElementById('label-name-o').textContent = nameO;
@@ -525,23 +631,19 @@
       }
     }
 
-    // ==========================================
-    // 4. GAMEPLAY LOGIC
-    // ==========================================
     function handleCellClick(index) {
       if (state.gameOver || state.board[index] !== null) return;
-      if (state.mode === 'ai' && state.currentTurn === 'O') return; // Wait for AI
+      if (state.mode === 'ai' && state.currentTurn === 'O') return;
 
       makeMove(index, state.currentTurn);
 
-      // Trigger AI response if needed
       if (!state.gameOver && state.mode === 'ai' && state.currentTurn === 'O') {
         setTimeout(() => {
           if (!state.gameOver) {
             const aiMove = getBestAiMove();
             if (aiMove !== -1) makeMove(aiMove, 'O');
           }
-        }, 360);
+        }, 350);
       }
     }
 
@@ -581,13 +683,11 @@
       playSound('win');
       launchConfetti();
 
-      // Highlight winning cells
       const cellButtons = document.getElementById('game-grid').children;
       cells.forEach(idx => {
         cellButtons[idx].classList.add(winner === 'X' ? 'win-cell-x' : 'win-cell-o');
       });
 
-      // Draw SVG strike-through line
       const svg = document.getElementById('win-svg');
       const line = document.getElementById('win-line');
       const coords = LINE_COORDS[patternIndex];
@@ -598,8 +698,9 @@
       line.setAttribute('stroke', winner === 'X' ? '#ec4899' : '#38bdf8');
       svg.classList.remove('hidden');
 
-      const nameX = state.mode === 'ai' ? state.soloName : state.playerX;
-      const nameO = state.mode === 'ai' ? 'Smart AI' : state.playerO;
+      const soloDisplay = state.soloName.trim() || 'Player';
+      const nameX = state.mode === 'ai' ? soloDisplay : state.playerX;
+      const nameO = state.mode === 'ai' ? `Bot (${AI_CONFIG[state.aiDifficulty].label})` : state.playerO;
       const winnerName = winner === 'X' ? nameX : nameO;
       const loserName = winner === 'X' ? nameO : nameX;
 
@@ -611,11 +712,23 @@
       document.getElementById('session-score-o').textContent = state.sessionWins.O;
       document.getElementById('btn-reset-text').textContent = 'Play Next Round';
 
-      // Record in Group Leaderboard (in PvP mode)
       if (state.mode === 'pvp') {
         recordMatchInLeaderboard(winnerName, loserName, false);
         handleWinnerStaysRotation(winner);
+      } else if (state.mode === 'ai' && winner === 'X') {
+        const pts = AI_CONFIG[state.aiDifficulty].points;
+        const playerNick = state.soloName.trim() || promptForNickname();
+        submitGlobalWin(playerNick, pts);
       }
+    }
+
+    function promptForNickname() {
+      const randomTag = Math.floor(100 + Math.random() * 900);
+      const fallback = `Player#${randomTag}`;
+      state.soloName = fallback;
+      document.getElementById('input-player-solo').value = fallback;
+      saveState();
+      return fallback;
     }
 
     function handleTie() {
@@ -653,29 +766,61 @@
       state.startingPlayer = state.startingPlayer === 'X' ? 'O' : 'X';
       resetRound();
       const starterName = state.startingPlayer === 'X'
-        ? (state.mode === 'ai' ? state.soloName : state.playerX)
-        : (state.mode === 'ai' ? 'Smart AI' : state.playerO);
+        ? (state.mode === 'ai' ? (state.soloName.trim() || 'You') : state.playerX)
+        : (state.mode === 'ai' ? 'Bot' : state.playerO);
       showToast('⇄', `${starterName} goes first!`);
     }
 
-    // ==========================================
-    // 5. SMART AI (MINIMAX + EASY MODE)
-    // ==========================================
+    function findWinningMove(board, player) {
+      for (const [a, b, c] of WIN_PATTERNS) {
+        const line = [board[a], board[b], board[c]];
+        if (line.filter(v => v === player).length === 2 && line.includes(null)) {
+          if (board[a] === null) return a;
+          if (board[b] === null) return b;
+          if (board[c] === null) return c;
+        }
+      }
+      return -1;
+    }
+
     function getBestAiMove() {
       const available = state.board.map((v, i) => v === null ? i : null).filter(v => v !== null);
       if (available.length === 0) return -1;
 
-      // Easy mode: 75% random move, 25% smart move
-      if (state.aiDifficulty === 'easy' && Math.random() < 0.75) {
+      const diff = state.aiDifficulty;
+
+      if (diff === 'easy') {
+        if (Math.random() < 0.85) {
+          return available[Math.floor(Math.random() * available.length)];
+        }
+        const block = findWinningMove(state.board, 'X');
+        return block !== -1 ? block : available[Math.floor(Math.random() * available.length)];
+      }
+
+      if (diff === 'medium') {
+        const win = findWinningMove(state.board, 'O');
+        if (win !== -1) return win;
+
+        if (Math.random() < 0.65) {
+          const block = findWinningMove(state.board, 'X');
+          if (block !== -1) return block;
+        }
+        if (state.board[4] === null && Math.random() < 0.5) return 4;
         return available[Math.floor(Math.random() * available.length)];
       }
 
-      // Hard mode: Minimax algorithm
+      if (diff === 'hard' && Math.random() < 0.22) {
+        const win = findWinningMove(state.board, 'O');
+        if (win !== -1) return win;
+        const block = findWinningMove(state.board, 'X');
+        if (block !== -1) return block;
+        return available[Math.floor(Math.random() * available.length)];
+      }
+
+      if (available.length === 8 && state.board[4] === null) return 4;
+
       let bestScore = -Infinity;
       let move = available[0];
-
-      // Take center immediately if first AI move
-      if (available.length === 8 && state.board[4] === null) return 4;
 
       for (let idx of available) {
         state.board[idx] = 'O';
@@ -691,9 +836,7 @@
 
     function minimax(board, depth, isMaximizing) {
       const result = checkWinner(board);
-      if (result) {
-        return result.winner === 'O' ? 10 - depth : depth - 10;
-      }
+      if (result) return result.winner === 'O' ? 10 - depth : depth - 10;
       if (!board.includes(null)) return 0;
 
       if (isMaximizing) {
@@ -719,14 +862,10 @@
       }
     }
 
-    // ==========================================
-    // 6. GROUP TOURNAMENT & LEADERBOARD
-    // ==========================================
     function ensurePlayerInRoster(name) {
       const clean = name.trim();
       if (!clean) return;
-      const exists = state.roster.find(p => p.name.toLowerCase() === clean.toLowerCase());
-      if (!exists) {
+      if (!state.roster.find(p => p.name.toLowerCase() === clean.toLowerCase())) {
         state.roster.push({ name: clean, wins: 0, losses: 0, ties: 0 });
       }
     }
@@ -745,7 +884,6 @@
         if (p1) p1.wins++;
         if (p2) p2.losses++;
       }
-
       saveState();
       renderLeaderboard();
     }
@@ -756,8 +894,6 @@
 
       const activeX = state.playerX.trim().toLowerCase();
       const activeO = state.playerO.trim().toLowerCase();
-
-      // Find next friend in roster not currently playing
       const waitingFriends = state.roster.filter(p =>
         p.name.toLowerCase() !== activeX && p.name.toLowerCase() !== activeO
       );
@@ -783,8 +919,7 @@
       const name = input.value.trim();
       if (!name) return;
 
-      const exists = state.roster.find(p => p.name.toLowerCase() === name.toLowerCase());
-      if (exists) {
+      if (state.roster.find(p => p.name.toLowerCase() === name.toLowerCase())) {
         showToast('👯', `${name} is already in the group!`);
         input.value = '';
         return;
@@ -799,10 +934,7 @@
     }
 
     function selectFriendForMatch(name) {
-      if (state.mode !== 'pvp') {
-        setGameMode('pvp');
-      }
-      // Replace O with the clicked friend (unless already X, then swap)
+      if (state.mode !== 'pvp') setGameMode('pvp');
       if (state.playerX.toLowerCase() === name.toLowerCase()) {
         showToast('ℹ️', `${name} is already playing as X!`);
         return;
@@ -816,35 +948,32 @@
     function renderLeaderboard() {
       const container = document.getElementById('leaderboard-list');
       container.innerHTML = '';
-
-      // Sort by wins descending, then ties
       const sorted = [...state.roster].sort((a, b) => (b.wins - a.wins) || (b.ties - a.ties));
 
       sorted.forEach((player, idx) => {
         const isPlayingX = state.mode === 'pvp' && player.name.toLowerCase() === state.playerX.toLowerCase();
         const isPlayingO = state.mode === 'pvp' && player.name.toLowerCase() === state.playerO.toLowerCase();
-
         const medal = idx === 0 && player.wins > 0 ? '👑' : idx === 1 && player.wins > 0 ? '🥈' : idx === 2 && player.wins > 0 ? '🥉' : '🎀';
 
         const row = document.createElement('div');
         row.onclick = () => selectFriendForMatch(player.name);
-        row.className = `flex items-center justify-between p-3 rounded-2xl border transition-all cursor-pointer hover:scale-[1.01] ${
+        row.className = `flex items-center justify-between p-2.5 rounded-2xl border transition-all cursor-pointer hover:scale-[1.01] ${
           isPlayingX ? 'bg-pink-500/15 border-pink-500/40' :
           isPlayingO ? 'bg-cyan-500/15 border-cyan-500/40' :
           'bg-slate-500/5 border-slate-500/15 hover:bg-slate-500/10'
         }`;
 
         row.innerHTML = `
-          <div class="flex items-center gap-2.5 truncate">
-            <span class="text-base">${medal}</span>
-            <span class="font-bold text-sm truncate">${escapeHtml(player.name)}</span>
-            ${isPlayingX ? '<span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-pink-500 text-white">X</span>' : ''}
-            ${isPlayingO ? '<span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-cyan-500 text-slate-900">O</span>' : ''}
+          <div class="flex items-center gap-2 truncate">
+            <span class="text-sm">${medal}</span>
+            <span class="font-bold text-xs truncate">${escapeHtml(player.name)}</span>
+            ${isPlayingX ? '<span class="text-[9px] font-black px-1.5 py-0.5 rounded bg-pink-500 text-white">X</span>' : ''}
+            ${isPlayingO ? '<span class="text-[9px] font-black px-1.5 py-0.5 rounded bg-cyan-500 text-slate-900">O</span>' : ''}
           </div>
-          <div class="flex items-center gap-2 text-xs font-bold shrink-0">
-            <span class="px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-400" title="Wins">${player.wins}W</span>
-            <span class="px-2 py-0.5 rounded-lg bg-slate-500/15 opacity-80" title="Ties">${player.ties}T</span>
-            <span class="px-2 py-0.5 rounded-lg bg-rose-500/15 text-rose-400" title="Losses">${player.losses}L</span>
+          <div class="flex items-center gap-1.5 text-[11px] font-bold shrink-0">
+            <span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400">${player.wins}W</span>
+            <span class="px-1.5 py-0.5 rounded bg-slate-500/15 opacity-80">${player.ties}T</span>
+            <span class="px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-400">${player.losses}L</span>
           </div>
         `;
         container.appendChild(row);
@@ -857,12 +986,9 @@
       saveState();
       renderLeaderboard();
       updateHeaderAndBadges();
-      showToast('🧹', 'All scores reset to zero!');
+      showToast('🧹', 'Local scores reset!');
     }
 
-    // ==========================================
-    // 7. CONTROLS & SETTINGS
-    // ==========================================
     function setGameMode(mode) {
       state.mode = mode;
       state.sessionWins = { X: 0, O: 0 };
@@ -878,11 +1004,13 @@
         btnAi.className = 'flex-1 sm:flex-initial px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all opacity-75 hover:opacity-100';
         pvpCtrl.classList.remove('hidden');
         aiCtrl.classList.add('hidden');
+        switchLeaderboardTab('local');
       } else {
         btnAi.className = 'flex-1 sm:flex-initial px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-gradient-to-r from-pink-500 to-purple-600 text-white shadow-md';
         btnPvp.className = 'flex-1 sm:flex-initial px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all opacity-75 hover:opacity-100';
         aiCtrl.classList.remove('hidden');
         pvpCtrl.classList.add('hidden');
+        switchLeaderboardTab('global');
       }
 
       resetRound();
@@ -892,32 +1020,32 @@
     function setAiDifficulty(diff) {
       state.aiDifficulty = diff;
       playSound('click');
-      const btnEasy = document.getElementById('btn-ai-easy');
-      const btnHard = document.getElementById('btn-ai-hard');
 
-      if (diff === 'easy') {
-        btnEasy.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all bg-emerald-500 text-white shadow';
-        btnHard.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all opacity-70 hover:opacity-100';
-      } else {
-        btnHard.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all bg-purple-600 text-white shadow';
-        btnEasy.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all opacity-70 hover:opacity-100';
-      }
+      ['easy', 'medium', 'hard', 'impossible'].forEach(level => {
+        const btn = document.getElementById(`btn-ai-${level}`);
+        if (level === diff) {
+          btn.className = `py-2 px-2 rounded-xl text-xs font-bold transition-all ${AI_CONFIG[level].color} text-white shadow flex flex-col items-center`;
+        } else {
+          btn.className = 'py-2 px-2 rounded-xl text-xs font-bold transition-all opacity-70 hover:opacity-100 flex flex-col items-center';
+        }
+      });
+
       resetRound();
     }
 
     function updatePlayerNames() {
       const px = document.getElementById('input-player-x').value.trim() || 'Player X';
       const po = document.getElementById('input-player-o').value.trim() || 'Player O';
-      const ps = document.getElementById('input-player-solo').value.trim() || 'You';
+      const ps = document.getElementById('input-player-solo').value.trim();
 
       state.playerX = px;
       state.playerO = po;
       state.soloName = ps;
+      saveState();
 
       if (state.mode === 'pvp') {
         ensurePlayerInRoster(px);
         ensurePlayerInRoster(po);
-        saveState();
         renderLeaderboard();
       }
       updateHeaderAndBadges();
@@ -966,7 +1094,7 @@
       toastTimer = setTimeout(() => {
         box.classList.remove('opacity-100', 'translate-y-0');
         box.classList.add('opacity-0', '-translate-y-4');
-      }, 2600);
+      }, 2800);
     }
 
     function escapeHtml(str) {
@@ -975,9 +1103,6 @@
       }[m]));
     }
 
-    // ==========================================
-    // 8. CONFETTI CELEBRATION ENGINE
-    // ==========================================
     const confettiCanvas = document.getElementById('confetti-canvas');
     const ctx = confettiCanvas.getContext('2d');
     let particles = [];
@@ -1036,19 +1161,16 @@
         ctx.restore();
       });
 
-      if (active) {
-        animId = requestAnimationFrame(animateConfetti);
-      } else {
-        ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
-      }
+      if (active) animId = requestAnimationFrame(animateConfetti);
+      else ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
     }
 
-    // ==========================================
-    // 9. INITIALIZE ON WINDOW LOAD
-    // ==========================================
     window.onload = function () {
       applyTheme();
       document.getElementById('sound-icon').textContent = state.soundEnabled ? '🔊' : '🔇';
+      if (state.soloName) {
+        document.getElementById('input-player-solo').value = state.soloName;
+      }
       if (state.roster.length >= 2) {
         state.playerX = state.roster[0].name;
         state.playerO = state.roster[1].name;
@@ -1058,6 +1180,7 @@
       renderBoard();
       updateHeaderAndBadges();
       renderLeaderboard();
+      fetchGlobalLeaderboard();
     };
   </script>
 </body>
